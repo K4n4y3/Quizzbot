@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import date, time
 
 from storage.db import EventRow
+from utils.organizers import canonical_source
 from utils.price import format_price
 
 # Бренды одной франшизы с зеркальным расписанием (проверено 2026-10-01:
@@ -53,12 +54,20 @@ def merge_mirrors(events: list[EventRow]) -> list[DisplayEvent]:
     result: list[DisplayEvent] = []
     mirror_index: dict[tuple, int] = {}
 
+    seen: set[tuple] = set()
     for e in events:
+        source = canonical_source(e.source)
+        # Одна и та же игра, добавленная вручную дважды под разными написаниями
+        # организатора ("Beastcase" и "Beast Quiz"), после приведения имени — дубль.
+        identity = (source, e.title.strip().lower(), e.event_date, e.event_time, _venue_key(e.venue))
+        if identity in seen:
+            continue
+        seen.add(identity)
         display = DisplayEvent(
-            e.source, e.title, e.event_date, e.event_time, e.venue, e.address,
+            source, e.title, e.event_date, e.event_time, e.venue, e.address,
             format_price(e.price), e.url,
         )
-        if e.source not in _MIRROR_SOURCES:
+        if source not in _MIRROR_SOURCES:
             result.append(display)
             continue
 
@@ -70,11 +79,11 @@ def merge_mirrors(events: list[EventRow]) -> list[DisplayEvent]:
             continue
 
         existing = result[idx]
-        if existing.source == e.source:
+        if existing.source == source:
             result.append(display)  # два события одного бренда — не дубль
             continue
         existing.source = " / ".join(reversed(_MIRROR_SOURCES))
-        if e.source == _MIRROR_SOURCES[0]:
+        if source == _MIRROR_SOURCES[0]:
             existing.title = e.title
             existing.url = e.url or existing.url
 

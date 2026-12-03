@@ -53,6 +53,7 @@ from storage.repository import EventRepository
 from utils.clock import MONTHS_GENITIVE_RU, WEEKDAYS_RU, today_astana
 from utils.date_parser import DateParseError, extract_date, extract_time
 from utils.merge import DisplayEvent, merge_mirrors
+from utils.organizers import canonical_source
 
 logger = logging.getLogger(__name__)
 
@@ -319,7 +320,7 @@ def register_admin_handlers(
 
     @router_.message(AddEventStates.source)
     async def add_event_source(message: Message, state: FSMContext) -> None:
-        source = (message.text or "").strip()
+        source = canonical_source((message.text or "").strip())
         if not source:
             await message.answer("Пустое название не подойдёт — введите название источника.")
             return
@@ -467,6 +468,7 @@ def register_admin_handlers(
                 errors.append(f'{i}: ожидалось 4 поля через "|", получено {len(parts)}')
                 continue
             source, when, title, venue = parts
+            source = canonical_source(source)
             if not source or not title or not venue:
                 errors.append(f"{i}: пустое обязательное поле")
                 continue
