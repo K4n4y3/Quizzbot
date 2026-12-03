@@ -43,6 +43,10 @@ const ICONS = {
   pad: "M6 8h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.4 1.8L15 14H9l-1.6 1.8A3 3 0 0 1 2 14v-2a4 4 0 0 1 4-4zM7 10.5v3M5.5 12h3M15 12h.01M17.5 11h.01",
   dots: "M5 12h.01M12 12h.01M19 12h.01",
   heart: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z",
+  share: "M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12M7 8l5-5 5 5",
+  sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
+  moon: "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z",
+  auto: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18",
 };
 const THEME_INFO = [
   ["Аниме", "Аниме", "#be185d", "star"],
@@ -136,11 +140,26 @@ function openLink(url) {
 }
 
 // --- тема оформления ---------------------------------------------------------
+// Три режима: «как в Telegram» (по умолчанию), светлая, тёмная. Выбор
+// запоминаем на устройстве.
 
-function applyColorScheme() {
-  const dark = tg && tg.colorScheme
+const SCHEMES = [
+  { id: "auto", label: "как в Telegram", icon: "auto" },
+  { id: "light", label: "светлая", icon: "sun" },
+  { id: "dark", label: "тёмная", icon: "moon" },
+];
+let schemePref = "auto";
+try { schemePref = localStorage.getItem("scheme") || "auto"; } catch (_) { /* нет localStorage */ }
+if (!SCHEMES.some((x) => x.id === schemePref)) schemePref = "auto";
+
+function systemIsDark() {
+  return tg && tg.colorScheme
     ? tg.colorScheme === "dark"
     : window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+function applyColorScheme() {
+  const dark = schemePref === "dark" || (schemePref === "auto" && systemIsDark());
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
   try {
@@ -149,9 +168,52 @@ function applyColorScheme() {
       tg.setBackgroundColor(bg);
     }
   } catch (_) { /* старый клиент Telegram — оставляем его цвета */ }
+
+  const scheme = SCHEMES.find((x) => x.id === schemePref);
+  const btn = document.getElementById("scheme-btn");
+  btn.replaceChildren(icon(scheme.icon, 20));
+  btn.setAttribute("aria-label", `Тема оформления: ${scheme.label}. Нажмите, чтобы сменить`);
+  btn.title = `Тема: ${scheme.label}`;
 }
+
+let toastTimer = null;
+function showToast(text) {
+  const toast = document.getElementById("toast");
+  toast.textContent = text;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 1800);
+}
+
+document.getElementById("scheme-btn").addEventListener("click", () => {
+  const i = SCHEMES.findIndex((x) => x.id === schemePref);
+  schemePref = SCHEMES[(i + 1) % SCHEMES.length].id;
+  try { localStorage.setItem("scheme", schemePref); } catch (_) { /* не сохранится — не страшно */ }
+  applyColorScheme();
+  showToast(`Тема: ${SCHEMES.find((x) => x.id === schemePref).label}`);
+});
 applyColorScheme();
 if (tg && tg.onEvent) tg.onEvent("themeChanged", applyColorScheme);
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyColorScheme);
+
+// --- поделиться игрой ----------------------------------------------------------
+
+const BOT_LINK = "https://t.me/QuizzesAstana_bot";
+
+function shareGame(e) {
+  const when = `${capitalize(WD_FULL[weekday(e.date)])}, ${dayMonth(e.date)}${e.time ? `, ${e.time}` : ""}`;
+  const text = [`${e.source} — ${e.title}`, `🗓 ${when}`, `📍 ${e.place}`, e.price ? `💳 ${e.price}` : null]
+    .filter(Boolean).join("\n");
+  const url = e.url || BOT_LINK;
+  const link = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+  if (tg && tg.openTelegramLink && tg.isVersionAtLeast && tg.isVersionAtLeast("6.1")) {
+    tg.openTelegramLink(link);
+  } else if (navigator.share) {
+    navigator.share({ text, url }).catch(() => {});
+  } else {
+    window.open(link, "_blank", "noopener");
+  }
+}
 
 // --- избранное ---------------------------------------------------------------
 // Храним короткие ключи игр: в облаке Telegram (видно на всех устройствах
@@ -352,10 +414,14 @@ function gameCard(e) {
         el("span", { class: "price" }, e.price || ""),
         e.url ? el("button", { class: "go", type: "button", onclick: () => openLink(e.url) }, "Записаться →") : null,
       ) : null),
-    el("button", {
-      class: "fav", type: "button", "aria-pressed": String(fav),
-      "aria-label": fav ? "Убрать из избранного" : "В избранное", onclick: () => toggleFav(e),
-    }, icon("heart", 20)));
+    el("div", { class: "actions" },
+      el("button", {
+        class: "fav", type: "button", "aria-pressed": String(fav),
+        "aria-label": fav ? "Убрать из избранного" : "В избранное", onclick: () => toggleFav(e),
+      }, icon("heart", 20)),
+      el("button", {
+        class: "share", type: "button", "aria-label": "Поделиться игрой", onclick: () => shareGame(e),
+      }, icon("share", 20))));
 }
 
 function dayHeader(iso, count) {

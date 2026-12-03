@@ -8,14 +8,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="app/app.css?v=4">
+  <link rel="stylesheet" href="app/app.css?v=5">
 </head>
 <body>
   <!-- Афиша -->
   <section class="view" id="view-afisha">
-    <header class="top">
-      <p class="date-line" id="date-line">Загружаю расписание…</p>
-      <h1 id="headline">Куда идём?</h1>
+    <header class="top with-action">
+      <div>
+        <p class="date-line" id="date-line">Загружаю расписание…</p>
+        <h1 id="headline">Куда идём?</h1>
+      </div>
+      <button class="round-btn" id="scheme-btn" type="button" aria-label="Тема оформления"></button>
     </header>
 
     <div class="tiles" id="tiles" role="group" aria-label="Темы"></div>
@@ -106,6 +109,8 @@
     </button>
   </nav>
 
-  <script src="app/app.js?v=4"></script>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app/app.js?v=5"></script>
 </body>
 </html>
