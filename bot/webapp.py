@@ -71,6 +71,13 @@ def setup_webapp(app: web.Application, repo: EventRepository) -> None:
             await events_payload(repo), headers={"Cache-Control": "max-age=60"}
         )
 
+    async def revalidate_static(request: web.Request, response: web.StreamResponse) -> None:
+        # Скрипт и стили без указаний кэшу Telegram на телефоне держал
+        # старыми; no-cache — каждый раз сверять по ETag (ответ 304 дешёвый).
+        if request.path.startswith("/app/"):
+            response.headers["Cache-Control"] = "no-cache"
+
+    app.on_response_prepare.append(revalidate_static)
     app.router.add_get("/app", page)
     app.router.add_get("/api/events", events)
     app.router.add_static("/app/", WEBAPP_DIR, append_version=True)
