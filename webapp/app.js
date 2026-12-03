@@ -176,21 +176,11 @@ function applyColorScheme() {
   btn.title = `Тема: ${scheme.label}`;
 }
 
-let toastTimer = null;
-function showToast(text) {
-  const toast = document.getElementById("toast");
-  toast.textContent = text;
-  toast.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toast.hidden = true; }, 1800);
-}
-
 document.getElementById("scheme-btn").addEventListener("click", () => {
   const i = SCHEMES.findIndex((x) => x.id === schemePref);
   schemePref = SCHEMES[(i + 1) % SCHEMES.length].id;
   try { localStorage.setItem("scheme", schemePref); } catch (_) { /* не сохранится — не страшно */ }
   applyColorScheme();
-  showToast(`Тема: ${SCHEMES.find((x) => x.id === schemePref).label}`);
 });
 applyColorScheme();
 if (tg && tg.onEvent) tg.onEvent("themeChanged", applyColorScheme);
