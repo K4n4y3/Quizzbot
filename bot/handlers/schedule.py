@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
-from html import escape
+import re
+from html import escape, unescape
 from itertools import groupby
 
 from aiogram import F, Router
@@ -26,9 +27,25 @@ def _format_day_header(d: date) -> str:
     return f"🗓 <b>{d.day} {MONTHS_GENITIVE_RU[d.month - 1]}, {WEEKDAYS_RU[d.weekday()].upper()}</b>"
 
 
+def _format_title(e: DisplayEvent) -> str:
+    """Название игры; если у неё есть страница записи — ссылкой на неё."""
+    title = escape(e.title)
+    if e.url and e.url.startswith(("https://", "http://")):
+        return f'<a href="{escape(e.url, quote=True)}">{title}</a>'
+    return title
+
+
 def _format_event(e: DisplayEvent) -> str:
-    """<b>Организатор время</b> — Тема | <i>бар, адрес</i>"""
-    return f"<b>{escape(e.source)} {e.time_text}</b> — {escape(e.title)} | <i>{escape(e.place_text)}</i>"
+    """<b>Организатор время</b> — Тема (ссылка на запись) | <i>бар, адрес</i>"""
+    return f"<b>{escape(e.source)} {e.time_text}</b> — {_format_title(e)} | <i>{escape(e.place_text)}</i>"
+
+
+_TAG = re.compile(r"<[^>]+>")
+
+
+def _visible_len(html: str) -> int:
+    """Длина текста так, как её считает Telegram: без тегов и адресов ссылок."""
+    return len(unescape(_TAG.sub("", html)))
 
 
 def _format_events_by_day(events: list[DisplayEvent]) -> str:
@@ -46,7 +63,7 @@ async def _answer_chunked(message: Message, text: str) -> None:
     chunk = ""
     for line in text.split("\n"):
         candidate = f"{chunk}\n{line}" if chunk else line
-        if len(candidate) > _MAX_MESSAGE_LEN and chunk:
+        if _visible_len(candidate) > _MAX_MESSAGE_LEN and chunk:
             await message.answer(chunk)
             chunk = line
         else:

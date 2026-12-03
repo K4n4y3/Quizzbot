@@ -99,7 +99,15 @@ async def main() -> None:
             stale_after_minutes=config.parse_interval_minutes,
         )
 
-    bot = Bot(token=config.bot_token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+    bot = Bot(
+        token=config.bot_token,
+        default=DefaultBotProperties(
+            parse_mode=ParseMode.HTML,
+            # В списках игр названия — ссылки на запись; карточка-превью первой
+            # ссылки только загромождала бы сообщение.
+            link_preview_is_disabled=True,
+        ),
+    )
     dp = Dispatcher()
     dp.include_router(schedule_router)
     dp.include_router(admin_router)

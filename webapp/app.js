@@ -443,7 +443,32 @@ function renderFavs() {
 
 // --- общее -------------------------------------------------------------------
 
+// Кнопка «Назад» в шапке Telegram: с вкладок Темы/Бары/Избранное возвращает
+// в Афишу, в Афише — закрывает открытый календарь или фильтр.
+const backButton = tg && tg.BackButton && tg.isVersionAtLeast && tg.isVersionAtLeast("6.1") ? tg.BackButton : null;
+const PANELS = [["toggle-calendar", "calendar"], ["toggle-filters", "filters"]];
+
+function setPanel(buttonId, panelId, open) {
+  document.getElementById(panelId).hidden = !open;
+  document.getElementById(buttonId).setAttribute("aria-expanded", String(open));
+  syncBackButton();
+}
+
+function syncBackButton() {
+  if (!backButton) return;
+  const needed = state.view !== "afisha" || PANELS.some(([, id]) => !document.getElementById(id).hidden);
+  if (needed) backButton.show(); else backButton.hide();
+}
+
+if (backButton) {
+  backButton.onClick(() => {
+    if (state.view !== "afisha") showView("afisha");
+    else PANELS.forEach(([btn, id]) => setPanel(btn, id, false));
+  });
+}
+
 function render() {
+  syncBackButton();
   if (!state.data) return;
   if (state.view === "afisha") renderAfisha();
   else if (state.view === "themes") renderThemes();
@@ -483,16 +508,10 @@ document.getElementById("search").addEventListener("input", (ev) => {
   render();
 });
 
-function bindToggle(buttonId, panelId) {
-  const btn = document.getElementById(buttonId);
-  const panel = document.getElementById(panelId);
-  btn.addEventListener("click", () => {
-    panel.hidden = !panel.hidden;
-    btn.setAttribute("aria-expanded", String(!panel.hidden));
-  });
+for (const [buttonId, panelId] of PANELS) {
+  document.getElementById(buttonId).addEventListener("click", () =>
+    setPanel(buttonId, panelId, document.getElementById(panelId).hidden));
 }
-bindToggle("toggle-calendar", "calendar");
-bindToggle("toggle-filters", "filters");
 
 document.getElementById("reset-filters").addEventListener("click", () => {
   state.orgs.clear();
