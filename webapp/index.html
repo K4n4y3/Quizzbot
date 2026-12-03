@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Квизы Астаны</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="app/app.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Квизы Астаны</h1>
+    <p class="muted" id="summary">Загружаю расписание…</p>
+  </header>
+
+  <section class="card calendar" aria-label="Календарь">
+    <div class="cal-head">
+      <button class="icon-btn" id="prev-month" aria-label="Предыдущий месяц">‹</button>
+      <strong id="month-title"></strong>
+      <button class="icon-btn" id="next-month" aria-label="Следующий месяц">›</button>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="periods" id="periods">
+      <button data-period="today">Сегодня</button>
+      <button data-period="3">3 дня</button>
+      <button data-period="7" class="active">Неделя</button>
+      <button data-period="14">2 нед.</button>
+      <button data-period="all">Всё</button>
+    </div>
+  </section>
+
+  <input type="search" id="search" class="search" placeholder="Игра, квиз, бар…" autocomplete="off">
+
+  <details class="card filters" id="filters">
+    <summary>Фильтры <span class="badge" id="filter-count" hidden></span></summary>
+    <p class="filter-label">Организаторы</p>
+    <div class="chips" id="org-chips"></div>
+    <p class="filter-label">Темы</p>
+    <div class="chips" id="theme-chips"></div>
+    <button class="link-btn" id="reset-filters">Сбросить фильтры</button>
+  </details>
+
+  <main id="list" aria-live="polite"></main>
+
+  <script src="app/app.js"></script>
+</body>
+</html>

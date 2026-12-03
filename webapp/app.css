@@ -1,0 +1,114 @@
+/* Цвета берём из темы Telegram (--tg-theme-*), запасные — для обычного браузера. */
+:root {
+  --bg: var(--tg-theme-secondary-bg-color, #f2f3f5);
+  --card: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #ffffff));
+  --text: var(--tg-theme-text-color, #16181d);
+  --muted: var(--tg-theme-hint-color, #6b7280);
+  --accent: var(--tg-theme-button-color, #2a7ab0);
+  --accent-text: var(--tg-theme-button-text-color, #ffffff);
+  --line: color-mix(in srgb, var(--muted) 22%, transparent);
+  --soft: color-mix(in srgb, var(--accent) 12%, var(--card));
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--tg-theme-secondary-bg-color, #0f1115);
+    --card: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #1b1e24));
+    --text: var(--tg-theme-text-color, #eef0f3);
+    --muted: var(--tg-theme-hint-color, #9097a3);
+    --accent: var(--tg-theme-button-color, #5aa8e0);
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 12px 12px 40px;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.4 -apple-system, "Segoe UI", Roboto, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+.muted { color: var(--muted); }
+
+.top h1 { margin: 2px 2px 0; font-size: 22px; }
+.top p { margin: 2px 2px 12px; font-size: 13px; }
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+/* Календарь */
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cal-head strong { text-transform: capitalize; }
+.icon-btn { border: 0; background: transparent; font-size: 22px; padding: 0 10px; line-height: 1; }
+.icon-btn:disabled { opacity: .25; cursor: default; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-wd { text-align: center; font-size: 11px; color: var(--muted); padding-bottom: 2px; }
+.cal-wd.weekend { color: #d9534f; }
+.day {
+  border: 0; border-radius: 10px; background: transparent;
+  padding: 5px 0 4px; display: flex; flex-direction: column; align-items: center; min-height: 44px;
+}
+.day .n { font-weight: 600; }
+.day .c { font-size: 11px; color: var(--muted); min-height: 14px; }
+.day.has { background: var(--soft); }
+.day.past, .day.empty { opacity: .35; cursor: default; }
+.day.today .n { color: var(--accent); }
+.day.in-range { background: color-mix(in srgb, var(--accent) 28%, var(--card)); }
+.day.selected { background: var(--accent); color: var(--accent-text); }
+.day.selected .c { color: var(--accent-text); }
+
+.periods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 10px; }
+.periods button, .chip {
+  border: 1px solid var(--line); background: var(--card);
+  border-radius: 999px; padding: 6px 12px; white-space: nowrap; font-size: 14px;
+}
+.periods button { padding: 6px 2px; font-size: 13px; }
+.periods button.active, .chip.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+.search {
+  width: 100%; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--card); color: var(--text); padding: 11px 14px; font-size: 15px; margin-bottom: 10px;
+}
+
+/* Фильтры */
+.filters summary { cursor: pointer; font-weight: 600; list-style: none; }
+.filters summary::-webkit-details-marker { display: none; }
+.filters summary::after { content: "▾"; float: right; color: var(--muted); }
+.filters[open] summary::after { content: "▴"; }
+.badge { background: var(--accent); color: var(--accent-text); border-radius: 999px; padding: 0 7px; font-size: 12px; margin-left: 4px; }
+.filter-label { margin: 12px 0 6px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.chip .cnt { color: var(--muted); margin-left: 4px; font-size: 12px; }
+.chip.active .cnt { color: inherit; opacity: .8; }
+.link-btn { border: 0; background: transparent; color: var(--accent); padding: 10px 0 0; }
+
+/* Список */
+.day-head { display: flex; align-items: baseline; gap: 8px; margin: 18px 2px 8px; }
+.day-head .big { font-size: 22px; font-weight: 700; }
+.day-head .rel { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; color: var(--muted); }
+.day-head .count { margin-left: auto; color: var(--muted); font-size: 13px; }
+
+.game {
+  display: grid; grid-template-columns: 50px 1fr; gap: 10px;
+  background: var(--card); border-radius: var(--radius); padding: 12px;
+  margin-bottom: 8px; border-left: 4px solid var(--org, var(--accent));
+}
+.game .time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.game .title { font-weight: 600; margin-bottom: 3px; overflow-wrap: anywhere; }
+.game .meta { font-size: 13px; color: var(--muted); }
+.game .meta .org { color: var(--org); font-weight: 600; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.tag { font-size: 12px; background: var(--soft); border-radius: 6px; padding: 1px 7px; }
+.go {
+  margin-top: 8px; border: 0; border-radius: 10px; padding: 7px 12px;
+  background: var(--accent); color: var(--accent-text); font-size: 14px;
+}
+
+.empty-state { text-align: center; color: var(--muted); padding: 40px 10px; }

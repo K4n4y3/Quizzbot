@@ -8,6 +8,7 @@ import logging
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
+from aiogram.types import MenuButtonWebApp, WebAppInfo
 from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_application
 from aiohttp import web
 
@@ -16,6 +17,7 @@ from bot.handlers.admin import register_admin_handlers
 from bot.handlers.admin import router as admin_router
 from bot.handlers.schedule import register_schedule_handlers
 from bot.handlers.schedule import router as schedule_router
+from bot.webapp import setup_webapp
 from config import Config
 from scheduler.jobs import ParseCoordinator
 from storage.db import init_db, make_engine, make_session_factory
@@ -40,10 +42,16 @@ async def _run_webhook(bot: Bot, dp: Dispatcher, config: Config, repo: EventRepo
     secret = _webhook_secret(config)
     url = f"{config.webhook_base_url.rstrip('/')}{WEBHOOK_PATH}"
 
+    app_url = f"{config.webhook_base_url.rstrip('/')}/app"
+
     @dp.startup()
     async def _set_webhook(bot: Bot) -> None:
         await bot.set_webhook(url, secret_token=secret, allowed_updates=dp.resolve_used_update_types())
         logger.info("Вебхук установлен: %s", url)
+        # Кнопка меню слева от поля ввода открывает Mini App «Афиша».
+        await bot.set_chat_menu_button(
+            menu_button=MenuButtonWebApp(text="Афиша", web_app=WebAppInfo(url=app_url))
+        )
 
     async def health(_: web.Request) -> web.Response:
         return web.Response(text="ok")
@@ -59,6 +67,7 @@ async def _run_webhook(bot: Bot, dp: Dispatcher, config: Config, repo: EventRepo
     app = web.Application()
     app.router.add_get("/", health)
     app.router.add_route("*", "/cron/daily-poll", daily_poll)
+    setup_webapp(app, repo)
     SimpleRequestHandler(dispatcher=dp, bot=bot, secret_token=secret).register(app, path=WEBHOOK_PATH)
     setup_application(app, dp, bot=bot)
 

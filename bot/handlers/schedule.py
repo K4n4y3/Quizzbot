@@ -87,11 +87,10 @@ def register_schedule_handlers(
 
     @router_.message(CommandStart())
     async def cmd_start(message: Message) -> None:
-        await message.answer(
-            "Привет! Я собираю расписание квизов в Астане с разных площадок.\n\n"
-            "Пользуйтесь кнопками ниже.",
-            reply_markup=main_menu_keyboard(_is_admin(message)),
-        )
+        text = "Привет! Я собираю расписание квизов в Астане с разных площадок.\n\nПользуйтесь кнопками ниже."
+        if config.webhook_base_url:  # Mini App есть только на хостинге
+            text += "\n\nВсё расписание с календарём и фильтрами — кнопка «Афиша» слева от поля ввода."
+        await message.answer(text, reply_markup=main_menu_keyboard(_is_admin(message)))
 
     @router_.message(Command("today"))
     async def cmd_today(message: Message) -> None:

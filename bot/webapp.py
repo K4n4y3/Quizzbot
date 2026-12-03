@@ -1,0 +1,80 @@
+"""
+Telegram Mini App «Афиша»: страница (webapp/) и данные для неё.
+
+  GET /app          — страница
+  GET /app/<файл>   — её скрипт и стили
+  GET /api/events   — игры на ближайшие недели одним списком; фильтрует и
+                      группирует уже страница, игр немного (пара сотен)
+
+Расписание публичное, поэтому данные отдаются без проверки пользователя.
+
+Локально, для проверки в обычном браузере:
+    python -m bot.webapp      ->  http://localhost:8080/app
+"""
+
+from __future__ import annotations
+
+from datetime import timedelta
+from pathlib import Path
+
+from aiohttp import web
+
+from storage.repository import EventRepository
+from utils.clock import today_astana
+from utils.merge import merge_mirrors
+from utils.themes import ALL_THEMES, themes_of
+
+WEBAPP_DIR = Path(__file__).resolve().parent.parent / "webapp"
+_DAYS_AHEAD = 60
+
+
+async def events_payload(repo: EventRepository) -> dict:
+    today = today_astana()
+    rows = await repo.get_upcoming(from_date=today, to_date=today + timedelta(days=_DAYS_AHEAD))
+    events = [
+        {
+            "date": e.event_date.isoformat(),
+            "time": e.event_time.strftime("%H:%M") if e.event_time else None,
+            "source": e.source,
+            "title": e.title,
+            "venue": e.venue_text,
+            "place": e.place_text,
+            "price": e.price,
+            "url": e.url if e.url and e.url.startswith(("https://", "http://")) else None,
+            "themes": sorted(themes_of(e.title, e.source)),
+        }
+        for e in merge_mirrors(rows)
+    ]
+    return {"today": today.isoformat(), "themes": ALL_THEMES, "events": events}
+
+
+def setup_webapp(app: web.Application, repo: EventRepository) -> None:
+    async def page(_: web.Request) -> web.FileResponse:
+        return web.FileResponse(WEBAPP_DIR / "index.html", headers={"Cache-Control": "no-cache"})
+
+    async def events(_: web.Request) -> web.Response:
+        return web.json_response(
+            await events_payload(repo), headers={"Cache-Control": "max-age=60"}
+        )
+
+    app.router.add_get("/app", page)
+    app.router.add_get("/api/events", events)
+    app.router.add_static("/app/", WEBAPP_DIR, append_version=True)
+
+
+if __name__ == "__main__":
+    import logging
+
+    from config import database_from_env
+    from storage.db import init_db, make_engine, make_session_factory
+
+    logging.basicConfig(level=logging.INFO)
+
+    async def make_app() -> web.Application:
+        engine = make_engine(database_from_env())
+        await init_db(engine)
+        app = web.Application()
+        setup_webapp(app, EventRepository(make_session_factory(engine)))
+        return app
+
+    web.run_app(make_app(), host="127.0.0.1", port=8080)
