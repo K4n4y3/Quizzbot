@@ -103,7 +103,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .game .time { font-weight: 700; font-variant-numeric: tabular-nums; }
 .game .title { font-weight: 600; margin-bottom: 3px; overflow-wrap: anywhere; }
 .game .meta { font-size: 13px; color: var(--muted); }
-.game .meta .org { color: var(--org); font-weight: 600; }
+.game .meta .org { color: var(--text); font-weight: 600; }
+.game .meta .dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--org); margin-right: 5px; vertical-align: 1px;
+}
 .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .tag { font-size: 12px; background: var(--soft); border-radius: 6px; padding: 1px 7px; }
 .go {

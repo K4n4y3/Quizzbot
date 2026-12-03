@@ -11,8 +11,19 @@ const MONTHS = ["январь", "февраль", "март", "апрель", "�
 const MONTHS_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа",
   "сентября", "октября", "ноября", "декабря"];
 const WD_SHORT = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"];
-const PALETTE = ["#e4572e", "#2a9d8f", "#3d5a80", "#e9a23b", "#8e5bd8", "#d63a7a",
-  "#4f9d2d", "#1f8ac0", "#b5651d", "#6c757d", "#c0392b", "#16a085"];
+// Постоянный и различимый цвет у каждого известного организатора (ключ —
+// название в нижнем регистре без пробелов и знаков). Einstein Party и WOW Quiz
+// — один организатор, поэтому цвет общий.
+const ORG_COLORS = {
+  "квизплиз": "#e25822", "einsteinparty": "#875692", "wowquiz": "#875692",
+  "shakerquiz": "#0067a5", "смузиквиз": "#e68fac", "mohitoquiz": "#008856",
+  "peacequiz": "#5fa8e0", "playquiz": "#f6a600", "chillquiz": "#2bb5c4",
+  "mozgoquiz": "#be0032", "detequiz": "#7a5230", "quizland": "#8db600",
+  "whizquiz": "#b3446c", "teztap": "#e6c300", "dayoff": "#f99379", "dayoffquiz": "#f99379",
+  "svoyquiz": "#a89060", "sainttwins": "#848482", "beastquiz": "#a33a1f", "beastcase": "#a33a1f",
+  "actionkinoquiz": "#d500f9", "action": "#d500f9", "blackbox": "#5c6b7a",
+  "talqyla": "#00a693", "alibi": "#9c6ade",
+};
 
 const state = {
   data: null,
@@ -56,9 +67,12 @@ function plural(n, one, few, many) {
 const gamesWord = (n) => `${n} ${plural(n, "игра", "игры", "игр")}`;
 
 function orgColor(source) {
+  const key = source.split(" / ")[0].toLowerCase().replace(/[^a-zа-яё0-9]/g, "");
+  if (ORG_COLORS[key]) return ORG_COLORS[key];
+  // Новый, незнакомый организатор: оттенок из всего круга — совпадение маловероятно.
   let h = 0;
-  for (const ch of source) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return PALETTE[h % PALETTE.length];
+  for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return `hsl(${h % 360} 60% 48%)`;
 }
 
 function openLink(url) {
@@ -169,9 +183,10 @@ function renderFilters() {
 }
 
 function gameCard(e) {
-  const color = orgColor(e.source.split(" / ")[0]);
+  const color = orgColor(e.source);
   const meta = el("div", { class: "meta" },
-    el("span", { class: "org" }, e.source), " · ", e.place, e.price ? ` · ${e.price}` : "");
+    el("span", { class: "dot" }), el("span", { class: "org" }, e.source), " · ", e.place,
+    e.price ? ` · ${e.price}` : "");
   const tags = e.themes.filter((t) => t !== "Прочее");
   return el("article", { class: "game", style: `--org:${color}` },
     el("div", { class: "time" }, e.time || "—"),
