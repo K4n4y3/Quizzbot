@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="app/app.css?v=6">
+  <link rel="stylesheet" href="app/app.css?v=7">
 </head>
 <body>
   <!-- Афиша -->
@@ -60,6 +60,8 @@
       <button class="link-btn" id="reset-filters" type="button">Сбросить все фильтры</button>
     </section>
 
+    <div class="bar-filter" id="bar-filter" hidden></div>
+
     <main id="list" aria-live="polite"></main>
   </section>
 
@@ -78,6 +80,7 @@
       <p class="date-line" id="bars-line"></p>
       <h1>Бары</h1>
     </header>
+    <div class="map" id="map" role="region" aria-label="Карта баров"></div>
     <div id="bars"></div>
   </section>
 
@@ -109,6 +112,6 @@
     </button>
   </nav>
 
-  <script src="app/app.js?v=6"></script>
+  <script src="app/app.js?v=7"></script>
 </body>
 </html>

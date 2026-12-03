@@ -19,29 +19,36 @@ from typing import NamedTuple
 class Venue(NamedTuple):
     name: str
     address: str | None
+    lat: float | None = None
+    lon: float | None = None
 
 
-# (шаблон по «названию + адресу» в нижнем регистре, имя, адрес). Порядок важен:
-# первое совпадение побеждает.
-_KNOWN: list[tuple[re.Pattern[str], str, str | None]] = [
-    (re.compile(p), name, address) for p, name, address in [
-        (r"garage", "Garage Music Bar", "ул. Александра Кравцова, 6"),
-        (r"the bus", "The Bus", "Коргалжинское шоссе, 3"),
-        (r"continental", "Continental", "ул. Шокана Уалиханова, 1"),
-        (r"pozitiv", "Стендап-бар Pozitiv", "ул. Малика Габдуллина, 18"),
-        (r"панаехали", "Панаехали", "ул. Кенесары, 4"),
-        (r"взлетный", "Взлётный", "пр. Кабанбай батыра, 34"),
-        (r"chill?i grill", "Chili Grill", "ул. Желтоксан, 2Т"),
-        (r"harat.*(expo|мангилик)", "Harat's EXPO", "пр. Мангилик Ел, 55"),
-        (r"harat.*europe", "Harat's Europe City", "ул. Акмешит, 1/1"),
-        (r"harat.*токпанов", "Harat's Токпанова", "ул. Токпанова, 10"),
-        (r"harat.*акбулак", "Harat's Акбулак", None),
-        (r"harat", "Harat's Желтоксан", "ул. Желтоксан, 2Т"),
-        (r"(pinta|пинта).*ауэзов", "Pinta на Ауэзова", "ул. Ауэзова, 8"),
-        (r"(pinta|пинта)", "Pinta на Акмешит", "ул. Акмешит, 9/1"),
-        (r"draft bar", "Draft bar&grill", "ул. Бейбитшилик, 25"),
-        (r"draft", "Draft на Ташенова", "ул. Жумабека Ташенова, 27"),
-        (r"xlounge", "xlounge", "ул. Тауелсиздик, 41"),
+# (шаблон по «названию + адресу» в нижнем регистре, имя, адрес, широта, долгота).
+# Порядок важен: первое совпадение побеждает. Координаты — по адресу из
+# OpenStreetMap (декабрь 2026); None — адрес неизвестен, на карте места нет.
+_KNOWN: list[tuple[re.Pattern[str], Venue]] = [
+    (re.compile(p), Venue(name, address, lat, lon)) for p, name, address, lat, lon in [
+        (r"garage", "Garage Music Bar", "ул. Александра Кравцова, 6", 51.157724, 71.442084),
+        (r"the bus", "The Bus", "Коргалжинское шоссе, 3", 51.146188, 71.345493),
+        (r"continental", "Continental", "ул. Шокана Уалиханова, 1", 51.162551, 71.440191),
+        (r"pozitiv", "Стендап-бар Pozitiv", "ул. Малика Габдуллина, 18", 51.165244, 71.432126),
+        (r"панаехали", "Панаехали", "ул. Кенесары, 4", 51.161492, 71.400893),
+        (r"взлетный", "Взлётный", "пр. Кабанбай батыра, 34", 51.130218, 71.415070),
+        (r"chill?i grill", "Chili Grill", "ул. Желтоксан, 2Т", 51.162175, 71.419676),
+        (r"harat.*(expo|мангилик)", "Harat's EXPO", "пр. Мангилик Ел, 55", 51.088213, 71.421331),
+        (r"harat.*europe", "Harat's Europe City", "ул. Акмешит, 1/1", 51.098867, 71.417562),
+        (r"harat.*токпанов", "Harat's Токпанова", "ул. Токпанова, 10", 51.138414, 71.458467),
+        (r"harat.*акбулак", "Harat's Акбулак", None, None, None),
+        (r"harat", "Harat's Желтоксан", "ул. Желтоксан, 2Т", 51.162451, 71.418793),
+        (r"(pinta|пинта).*ауэзов", "Pinta на Ауэзова", "ул. Ауэзова, 8", 51.164726, 71.425391),
+        (r"(pinta|пинта)", "Pinta на Акмешит", "ул. Акмешит, 9/1", 51.114192, 71.421864),
+        (r"draft bar", "Draft bar&grill", "ул. Бейбитшилик, 25", 51.172213, 71.418633),
+        (r"draft", "Draft на Ташенова", "ул. Жумабека Ташенова, 27", 51.154694, 71.451211),
+        (r"xlounge", "xlounge", "ул. Тауелсиздик, 41", 51.135109, 71.467162),
+        (r"sigma", "Sigma Bar", "пр. Туран, 57а", 51.106910, 71.396306),
+        (r"chester", "Chester lounge", "ул. Кайыма Мухамедханова, 4, блок В", 51.137254, 71.401490),
+        (r"bla bla", "Bla Bla Bar", "ул. Сыганак, 60/5", 51.122452, 71.428688),
+        (r"квартирник", "Квартирник", "ул. Ауэзова, 6/1", 51.163884, 71.425523),
     ]
 ]
 
@@ -64,9 +71,9 @@ def _latinize(s: str) -> str:
 
 def canonical_venue(venue: str, address: str | None = None) -> Venue:
     full = _latinize(_text(f"{venue} {address or ''}"))
-    for pattern, name, known_address in _KNOWN:
+    for pattern, venue_ in _KNOWN:
         if pattern.search(full):
-            return Venue(name, known_address)
+            return venue_
     # Незнакомое место: «Название, адрес» в одной строке разделяем по запятой.
     name, _, tail = venue.partition(",")
     return Venue(name.strip() or venue, address or (tail.strip() or None))

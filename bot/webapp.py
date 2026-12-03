@@ -55,6 +55,8 @@ async def events_payload(repo: EventRepository) -> dict:
             "themes": sorted(themes_of(e.title, e.source)),
             "bar": bar.name,
             "bar_address": bar.address,
+            "bar_lat": bar.lat,
+            "bar_lon": bar.lon,
         }
         for e in displayed
         for bar in (bar_of(e),)

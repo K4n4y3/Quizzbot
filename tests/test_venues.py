@@ -39,12 +39,23 @@ def test_chain_branches_stay_apart():
 
 
 def test_unknown_venue_split_and_key():
-    v = canonical_venue("Квартирник, Ауэзова 6/1")
-    assert v.name == "Квартирник" and v.address == "Ауэзова 6/1"
+    v = canonical_venue("Новое место, Абая 10")
+    assert v.name == "Новое место" and v.address == "Абая 10" and v.lat is None
     assert venue_key("Sigma Bar") == venue_key("бар «Sigma»") == "sigma"
 
 
+def test_coordinates_in_astana():
+    from utils.venues import _KNOWN
+    for _, v in _KNOWN:
+        if v.lat is None:
+            continue
+        assert 51.0 < v.lat < 51.3 and 71.2 < v.lon < 71.6, v.name
+    v = canonical_venue("Garage, Кравцова 6")
+    assert (v.lat, v.lon) == (51.157724, 71.442084)
+
+
 def run() -> None:
+    test_coordinates_in_astana()
     test_same_bar_different_spellings()
     test_chain_branches_stay_apart()
     test_unknown_venue_split_and_key()

@@ -47,6 +47,8 @@ const ICONS = {
   sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
   moon: "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z",
   auto: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18",
+  pin: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 7.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
+  close: "M6 6l12 12M18 6L6 18",
 };
 const THEME_INFO = [
   ["Аниме", "Аниме", "#be185d", "star"],
@@ -73,6 +75,7 @@ const state = {
   selectedDay: null,    // "YYYY-MM-DD" — выбран день в календаре
   search: "",
   orgs: new Set(),      // пусто — все организаторы
+  bar: null,            // показывать только игры этого бара (из карты)
   themes: new Set(),
   viewMonth: null,      // Date: первое число показываемого месяца
   favs: new Set(),
@@ -255,6 +258,7 @@ function toggleFav(e) {
 // --- фильтрация ------------------------------------------------------------
 
 function matchesBase(e) {
+  if (state.bar && e.bar !== state.bar) return false;
   if (state.orgs.size && !state.orgs.has(e.source)) return false;
   if (state.search) {
     const hay = `${e.title} ${e.source} ${e.place}`.toLowerCase();
@@ -446,6 +450,14 @@ function renderAfisha() {
   renderTiles(base);
   renderCalendar(filtered);
   renderOrgChips();
+  const barBox = document.getElementById("bar-filter");
+  barBox.hidden = !state.bar;
+  if (state.bar) {
+    barBox.replaceChildren(el("button", {
+      type: "button", "aria-label": `Убрать фильтр: ${state.bar}`,
+      onclick: () => { state.bar = null; render(); },
+    }, icon("pin", 16), state.bar, icon("close", 16)));
+  }
   document.getElementById("list").replaceChildren(...gamesByDay(visible, "Под эти условия игр не нашлось."));
 }
 
@@ -465,30 +477,141 @@ function renderThemes() {
     })));
 }
 
+// Карта: Leaflet и плитки OpenStreetMap грузятся только
+// при первом открытии вкладки «Бары».
+const LEAFLET = {
+  css: ["https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="],
+  js: ["https://unpkg.com/leaflet@1.9.4/dist/leaflet.js", "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="],
+};
+const ASTANA = [51.14, 71.43];
+const mapState = { loading: null, map: null, tiles: null, layer: null, markers: new Map(), failed: false, fitted: false };
+
+function loadLeaflet() {
+  if (mapState.loading) return mapState.loading;
+  const add = (tag, attrs) => new Promise((resolve, reject) => {
+    const node = document.createElement(tag);
+    Object.assign(node, attrs, { crossOrigin: "anonymous" });
+    node.onload = resolve;
+    node.onerror = reject;
+    document.head.append(node);
+  });
+  mapState.loading = Promise.all([
+    add("link", { rel: "stylesheet", href: LEAFLET.css[0], integrity: LEAFLET.css[1] }),
+    add("script", { src: LEAFLET.js[0], integrity: LEAFLET.js[1] }),
+  ]);
+  return mapState.loading;
+}
+
+function setMapTiles() {
+  // Плитки OpenStreetMap (без ключа). Тёмная тема — CSS-фильтром по слою
+  // плиток (см. app.css), поэтому слой один на обе темы.
+  if (!mapState.map || mapState.tiles) return;
+  mapState.tiles = window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(mapState.map);
+}
+
+function barPopup(bar) {
+  const next = bar.next;
+  return el("div", { class: "popup" },
+    el("div", { class: "name" }, bar.name),
+    bar.address ? el("div", { class: "addr" }, bar.address) : null,
+    el("div", { class: "next" }, `${gamesWord(bar.games.length)} · ближайшая `,
+      el("b", {}, `${dayMonth(next.date)}${next.time ? `, ${next.time}` : ""}`)),
+    el("div", { class: "row" },
+      el("button", { class: "primary", type: "button", onclick: () => showBarGames(bar.name) }, "Игры здесь"),
+      el("button", { class: "secondary", type: "button", onclick: () => open2gis(bar) }, "2GIS")));
+}
+
+function open2gis(bar) {
+  const query = bar.address ? `${bar.name}, ${bar.address}` : bar.name;
+  openLink(`https://2gis.kz/astana/search/${encodeURIComponent(query)}`);
+}
+
+function showBarGames(name) {
+  state.bar = name;
+  state.period = "all";
+  state.selectedDay = null;
+  showView("afisha");
+}
+
+async function renderMap(list) {
+  const box = document.getElementById("map");
+  if (mapState.failed) return;
+  try {
+    await loadLeaflet();
+  } catch (_) {
+    mapState.failed = true;
+    box.replaceChildren(el("div", { class: "map-note" }, "Карта не загрузилась. Список баров — ниже."));
+    return;
+  }
+  const L = window.L;
+  if (!mapState.map) {
+    mapState.map = L.map(box, { zoomControl: false, attributionControl: true }).setView(ASTANA, 12);
+    L.control.zoom({ position: "bottomright" }).addTo(mapState.map);
+    mapState.layer = L.layerGroup().addTo(mapState.map);
+  }
+  setMapTiles();
+  mapState.map.invalidateSize();
+
+  mapState.layer.clearLayers();
+  mapState.markers.clear();
+  const points = [];
+  for (const bar of list) {
+    if (bar.lat == null) continue;
+    const pin = el("div", { class: "pin" }, el("span", {}, bar.games.length));
+    const marker = L.marker([bar.lat, bar.lon], {
+      icon: L.divIcon({ html: pin, className: "", iconSize: [32, 32], iconAnchor: [16, 32], popupAnchor: [0, -30] }),
+      title: bar.name, alt: bar.name, keyboard: true,
+    }).bindPopup(() => barPopup(bar), { closeButton: true, autoPanPadding: [20, 20] });
+    marker.addTo(mapState.layer);
+    mapState.markers.set(bar.name, marker);
+    points.push([bar.lat, bar.lon]);
+  }
+  if (points.length && !mapState.fitted) {
+    mapState.map.fitBounds(points, { padding: [30, 30], maxZoom: 14 });
+    mapState.fitted = true;
+  }
+}
+
+function focusBar(name) {
+  const marker = mapState.markers.get(name);
+  if (!marker) return;
+  document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "start" });
+  mapState.map.flyTo(marker.getLatLng(), 15, { duration: 0.6 });
+  marker.openPopup();
+}
+
 function renderBars() {
   const bars = new Map();
   for (const e of state.data.events) {
     if (e.venue === "место уточняется") continue;
-    const bar = bars.get(e.bar) || { name: e.bar, address: e.bar_address, games: [] };
+    const bar = bars.get(e.bar) ||
+      { name: e.bar, address: e.bar_address, lat: e.bar_lat, lon: e.bar_lon, games: [] };
     bar.games.push(e);
     bars.set(e.bar, bar);
   }
   const list = [...bars.values()].sort((a, b) => b.games.length - a.games.length || a.name.localeCompare(b.name));
+  for (const bar of list) {
+    bar.next = bar.games.reduce((a, b) => (`${b.date}${b.time}` < `${a.date}${a.time}` ? b : a));
+  }
   document.getElementById("bars-line").textContent =
     `${list.length} ${plural(list.length, "место", "места", "мест")} с играми`;
   document.getElementById("bars").replaceChildren(...list.map((bar) => {
-    const next = bar.games.reduce((a, b) => (`${b.date}${b.time}` < `${a.date}${a.time}` ? b : a));
-    return el("div", { class: "bar-item" },
-      el("div", { class: "body" },
+    const onMap = bar.lat != null;
+    return el("div", { class: "bar-item" + (onMap ? "" : " no-geo") },
+      el("div", {
+        class: "body", role: onMap ? "button" : null, tabindex: onMap ? "0" : null,
+        onclick: onMap ? () => focusBar(bar.name) : null,
+      },
         el("div", { class: "name" }, bar.name),
         bar.address ? el("div", { class: "addr" }, bar.address) : null,
         el("div", { class: "next" }, `${gamesWord(bar.games.length)} · ближайшая `,
-          el("b", {}, `${dayMonth(next.date)}${next.time ? `, ${next.time}` : ""}`))),
-      el("button", {
-        class: "map-btn", type: "button",
-        onclick: () => openLink(`https://2gis.kz/astana/search/${encodeURIComponent(bar.address ? `${bar.name}, ${bar.address}` : bar.name)}`),
-      }, "На карте"));
+          el("b", {}, `${dayMonth(bar.next.date)}${bar.next.time ? `, ${bar.next.time}` : ""}`))),
+      el("button", { class: "map-btn", type: "button", onclick: () => showBarGames(bar.name) }, "Игры"));
   }));
+  renderMap(list);
 }
 
 function renderFavs() {
@@ -542,6 +665,11 @@ function showView(view) {
     b.classList.toggle("active", on);
     if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
+  try {
+    if (tg && tg.isVersionAtLeast && tg.isVersionAtLeast("7.7")) {
+      if (view === "bars") tg.disableVerticalSwipes(); else tg.enableVerticalSwipes();
+    }
+  } catch (_) { /* старый клиент */ }
   window.scrollTo(0, 0);
   render();
 }
@@ -608,6 +736,7 @@ for (const [buttonId, panelId] of PANELS) {
 document.getElementById("reset-filters").addEventListener("click", () => {
   state.orgs.clear();
   state.themes.clear();
+  state.bar = null;
   state.search = "";
   document.getElementById("search").value = "";
   render();

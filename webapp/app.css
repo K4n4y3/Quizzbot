@@ -164,7 +164,42 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .actions { flex: none; display: flex; flex-direction: column; gap: 8px; }
 
 
-/* Бары */
+/* Бары и карта */
+.map {
+  height: 320px; margin-top: 14px; border-radius: var(--radius); overflow: hidden;
+  background: var(--card); box-shadow: var(--shadow); position: relative; z-index: 0;
+}
+/* Тёмная карта из светлых плиток: инверсия с поворотом оттенка сохраняет
+   цвета воды и парков узнаваемыми. Метки и подписи не трогаем. */
+:root[data-theme="dark"] .map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9); }
+:root[data-theme="dark"] .map .leaflet-container { background: #1d1c22; }
+.map .map-note { display: flex; height: 100%; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; padding: 20px; text-align: center; }
+.pin {
+  display: flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+  border-radius: 50% 50% 50% 4px; transform: rotate(-45deg);
+  background: var(--accent); border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+}
+.pin span { transform: rotate(45deg); color: #ffffff; font: 800 12px Manrope, system-ui, sans-serif; }
+.pin.active { background: #e11d48; }
+.leaflet-popup-content-wrapper { border-radius: 16px; background: var(--card); color: var(--text); }
+.leaflet-popup-tip { background: var(--card); }
+.leaflet-popup-content { margin: 12px 14px; font: 500 13px/1.4 Manrope, system-ui, sans-serif; min-width: 200px; }
+.leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
+.popup .name { font-size: 15px; font-weight: 800; }
+.popup .addr, .popup .next { color: var(--muted); }
+.popup .next b { color: var(--text); }
+.popup .row { display: flex; gap: 6px; margin-top: 10px; }
+.popup .row button { flex: 1; height: 36px; border: 0; border-radius: 10px; font-weight: 800; font-size: 13px; }
+.popup .primary { background: var(--accent); color: #ffffff; }
+.popup .secondary { background: var(--accent-soft); color: var(--accent); }
+.bar-item .body { cursor: pointer; }
+.bar-item.no-geo .name::after { content: " · нет на карте"; font-weight: 600; font-size: 12px; color: var(--muted); }
+
+.bar-filter { margin-top: 12px; }
+.bar-filter button {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px;
+  border: 0; border-radius: 999px; background: var(--accent); color: #ffffff; font-weight: 700; font-size: 14px;
+}
 .bar-item {
   display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: var(--radius);
   padding: 12px 12px 12px 16px; margin-top: 10px; box-shadow: var(--shadow);
