@@ -413,25 +413,24 @@ function renderBars() {
   const bars = new Map();
   for (const e of state.data.events) {
     if (e.venue === "место уточняется") continue;
-    const bar = bars.get(e.venue) || { name: e.venue, place: e.place, games: [] };
+    const bar = bars.get(e.bar) || { name: e.bar, address: e.bar_address, games: [] };
     bar.games.push(e);
-    bars.set(e.venue, bar);
+    bars.set(e.bar, bar);
   }
   const list = [...bars.values()].sort((a, b) => b.games.length - a.games.length || a.name.localeCompare(b.name));
   document.getElementById("bars-line").textContent =
     `${list.length} ${plural(list.length, "место", "места", "мест")} с играми`;
   document.getElementById("bars").replaceChildren(...list.map((bar) => {
     const next = bar.games.reduce((a, b) => (`${b.date}${b.time}` < `${a.date}${a.time}` ? b : a));
-    const addr = bar.place !== bar.name ? bar.place.replace(`${bar.name}, `, "") : null;
     return el("div", { class: "bar-item" },
       el("div", { class: "body" },
         el("div", { class: "name" }, bar.name),
-        addr ? el("div", { class: "addr" }, addr) : null,
+        bar.address ? el("div", { class: "addr" }, bar.address) : null,
         el("div", { class: "next" }, `${gamesWord(bar.games.length)} · ближайшая `,
           el("b", {}, `${dayMonth(next.date)}${next.time ? `, ${next.time}` : ""}`))),
       el("button", {
         class: "map-btn", type: "button",
-        onclick: () => openLink(`https://2gis.kz/astana/search/${encodeURIComponent(bar.place)}`),
+        onclick: () => openLink(`https://2gis.kz/astana/search/${encodeURIComponent(bar.address ? `${bar.name}, ${bar.address}` : bar.name)}`),
       }, "На карте"));
   }));
 }

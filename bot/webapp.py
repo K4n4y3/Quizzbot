@@ -23,6 +23,7 @@ from storage.repository import EventRepository
 from utils.clock import today_astana
 from utils.merge import merge_mirrors
 from utils.themes import ALL_THEMES, themes_of
+from utils.venues import Venue, canonical_venue, venue_key
 
 WEBAPP_DIR = Path(__file__).resolve().parent.parent / "webapp"
 _DAYS_AHEAD = 60
@@ -31,6 +32,16 @@ _DAYS_AHEAD = 60
 async def events_payload(repo: EventRepository) -> dict:
     today = today_astana()
     rows = await repo.get_upcoming(from_date=today, to_date=today + timedelta(days=_DAYS_AHEAD))
+    displayed = merge_mirrors(rows)
+
+    # Одно имя на заведение: незнакомые места с одинаковым ключом («Sigma Bar»,
+    # «бар Sigma») получают имя и адрес первого встреченного варианта.
+    bars: dict[str, Venue] = {}
+
+    def bar_of(e) -> Venue:
+        venue = canonical_venue(e.venue_text, e.address)
+        return bars.setdefault(venue_key(venue.name), venue)
+
     events = [
         {
             "date": e.event_date.isoformat(),
@@ -42,8 +53,11 @@ async def events_payload(repo: EventRepository) -> dict:
             "price": e.price,
             "url": e.url if e.url and e.url.startswith(("https://", "http://")) else None,
             "themes": sorted(themes_of(e.title, e.source)),
+            "bar": bar.name,
+            "bar_address": bar.address,
         }
-        for e in merge_mirrors(rows)
+        for e in displayed
+        for bar in (bar_of(e),)
     ]
     return {"today": today.isoformat(), "themes": ALL_THEMES, "events": events}
 
