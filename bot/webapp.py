@@ -77,4 +77,6 @@ if __name__ == "__main__":
         setup_webapp(app, EventRepository(make_session_factory(engine)))
         return app
 
-    web.run_app(make_app(), host="127.0.0.1", port=8080)
+    import os
+
+    web.run_app(make_app(), host="127.0.0.1", port=int(os.environ.get("PORT", "8080")))

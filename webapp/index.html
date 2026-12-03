@@ -5,42 +5,106 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Квизы Астаны</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="app/app.css">
 </head>
 <body>
-  <header class="top">
-    <h1>Квизы Астаны</h1>
-    <p class="muted" id="summary">Загружаю расписание…</p>
-  </header>
+  <!-- Афиша -->
+  <section class="view" id="view-afisha">
+    <header class="top">
+      <p class="date-line" id="date-line">Загружаю расписание…</p>
+      <h1 id="headline">Куда идём?</h1>
+    </header>
 
-  <section class="card calendar" aria-label="Календарь">
-    <div class="cal-head">
-      <button class="icon-btn" id="prev-month" aria-label="Предыдущий месяц">‹</button>
-      <strong id="month-title"></strong>
-      <button class="icon-btn" id="next-month" aria-label="Следующий месяц">›</button>
+    <div class="tiles" id="tiles" role="group" aria-label="Темы"></div>
+
+    <div class="periods" id="periods" role="group" aria-label="Период">
+      <button type="button" data-period="today">Сегодня</button>
+      <button type="button" data-period="3">3 дня</button>
+      <button type="button" data-period="7">Неделя</button>
+      <button type="button" data-period="14">2 недели</button>
+      <button type="button" data-period="all">Всё</button>
     </div>
-    <div class="cal-grid" id="cal-grid"></div>
-    <div class="periods" id="periods">
-      <button data-period="today">Сегодня</button>
-      <button data-period="3">3 дня</button>
-      <button data-period="7" class="active">Неделя</button>
-      <button data-period="14">2 нед.</button>
-      <button data-period="all">Всё</button>
+
+    <div class="search-row">
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="search" placeholder="Игра, квиз, бар" autocomplete="off" aria-label="Поиск">
+      </label>
+      <button class="round-btn" id="toggle-calendar" type="button" aria-label="Календарь" aria-expanded="false" aria-controls="calendar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      </button>
+      <button class="round-btn" id="toggle-filters" type="button" aria-label="Организаторы" aria-expanded="false" aria-controls="filters">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        <span class="badge" id="filter-count" hidden></span>
+      </button>
     </div>
+
+    <section class="panel" id="calendar" aria-label="Календарь" hidden>
+      <div class="cal-head">
+        <button class="round-btn small" id="prev-month" type="button" aria-label="Предыдущий месяц">‹</button>
+        <strong id="month-title"></strong>
+        <button class="round-btn small" id="next-month" type="button" aria-label="Следующий месяц">›</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </section>
+
+    <section class="panel" id="filters" aria-label="Организаторы" hidden>
+      <p class="filter-label">Организаторы</p>
+      <div class="chips" id="org-chips"></div>
+      <button class="link-btn" id="reset-filters" type="button">Сбросить все фильтры</button>
+    </section>
+
+    <main id="list" aria-live="polite"></main>
   </section>
 
-  <input type="search" id="search" class="search" placeholder="Игра, квиз, бар…" autocomplete="off">
+  <!-- Темы -->
+  <section class="view" id="view-themes" hidden>
+    <header class="top">
+      <p class="date-line">Все игры на ближайшие недели</p>
+      <h1>Темы</h1>
+    </header>
+    <div class="theme-grid" id="theme-grid"></div>
+  </section>
 
-  <details class="card filters" id="filters">
-    <summary>Фильтры <span class="badge" id="filter-count" hidden></span></summary>
-    <p class="filter-label">Организаторы</p>
-    <div class="chips" id="org-chips"></div>
-    <p class="filter-label">Темы</p>
-    <div class="chips" id="theme-chips"></div>
-    <button class="link-btn" id="reset-filters">Сбросить фильтры</button>
-  </details>
+  <!-- Бары -->
+  <section class="view" id="view-bars" hidden>
+    <header class="top">
+      <p class="date-line" id="bars-line"></p>
+      <h1>Бары</h1>
+    </header>
+    <div id="bars"></div>
+  </section>
 
-  <main id="list" aria-live="polite"></main>
+  <!-- Избранное -->
+  <section class="view" id="view-fav" hidden>
+    <header class="top">
+      <p class="date-line">Игры, отмеченные сердечком</p>
+      <h1>Избранное</h1>
+    </header>
+    <div id="fav-list"></div>
+  </section>
+
+  <nav class="tabbar" id="tabbar" aria-label="Разделы">
+    <button type="button" data-view="afisha" class="active" aria-current="page">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/></svg>
+      <span>Афиша</span>
+    </button>
+    <button type="button" data-view="themes">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+      <span>Темы</span>
+    </button>
+    <button type="button" data-view="bars">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+      <span>Бары</span>
+    </button>
+    <button type="button" data-view="fav">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+      <span>Избранное</span>
+    </button>
+  </nav>
 
   <script src="app/app.js"></script>
 </body>
