@@ -490,6 +490,42 @@ function showView(view) {
   render();
 }
 
+// Горизонтальные ленты (темы, периоды) на ноутбуке: колесо мыши крутит их
+// вбок, а ещё их можно тянуть мышью. На телефоне работает обычный свайп.
+function enableMouseScroll(strip) {
+  strip.addEventListener("wheel", (ev) => {
+    if (strip.scrollWidth <= strip.clientWidth || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
+    const max = strip.scrollWidth - strip.clientWidth;
+    const atEdge = (ev.deltaY < 0 && strip.scrollLeft <= 0) || (ev.deltaY > 0 && strip.scrollLeft >= max - 1);
+    if (atEdge) return; // лента докручена — дальше колесо листает страницу
+    ev.preventDefault();
+    strip.scrollLeft += ev.deltaY;
+  }, { passive: false });
+
+  let startX = 0, startLeft = 0, dragging = false, moved = false;
+  strip.addEventListener("pointerdown", (ev) => {
+    if (ev.pointerType !== "mouse" || ev.button !== 0) return;
+    dragging = true; moved = false;
+    startX = ev.clientX; startLeft = strip.scrollLeft;
+  });
+  strip.addEventListener("pointermove", (ev) => {
+    if (!dragging) return;
+    const dx = ev.clientX - startX;
+    if (!moved && Math.abs(dx) < 5) return;
+    if (!moved) { moved = true; strip.setPointerCapture(ev.pointerId); strip.classList.add("dragging"); }
+    strip.scrollLeft = startLeft - dx;
+  });
+  const stop = () => { dragging = false; strip.classList.remove("dragging"); };
+  strip.addEventListener("pointerup", stop);
+  strip.addEventListener("pointercancel", stop);
+  // После перетаскивания отпускание кнопки — не нажатие на плитку.
+  strip.addEventListener("click", (ev) => {
+    if (moved) { ev.stopPropagation(); ev.preventDefault(); moved = false; }
+  }, true);
+}
+enableMouseScroll(document.getElementById("tiles"));
+enableMouseScroll(document.getElementById("periods"));
+
 document.getElementById("tabbar").addEventListener("click", (ev) => {
   const btn = ev.target.closest("button[data-view]");
   if (btn) showView(btn.dataset.view);

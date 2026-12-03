@@ -47,6 +47,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   scroll-snap-type: x proximity; scroll-padding-inline: 16px;
 }
 .tiles::-webkit-scrollbar { display: none; }
+/* Мышью ленты можно тянуть; во время перетаскивания не выделяем текст
+   и не «доводим» прокрутку к плитке. */
+@media (hover: hover) and (pointer: fine) {
+  .tiles, .periods { cursor: grab; }
+}
+.tiles.dragging, .periods.dragging { cursor: grabbing; user-select: none; scroll-snap-type: none; }
 .tile {
   flex: none; width: 124px; height: 124px; scroll-snap-align: start;
   border: 0; border-radius: 22px; padding: 12px; text-align: left;
