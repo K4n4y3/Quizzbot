@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import date, time
 
 from storage.db import EventRow
+from utils.price import format_price
 
 # Бренды одной франшизы с зеркальным расписанием (проверено 2026-10-01:
 # даты, время, площадка и цены совпадают 1:1). Первый в списке даёт
@@ -54,7 +55,8 @@ def merge_mirrors(events: list[EventRow]) -> list[DisplayEvent]:
 
     for e in events:
         display = DisplayEvent(
-            e.source, e.title, e.event_date, e.event_time, e.venue, e.address, e.price, e.url
+            e.source, e.title, e.event_date, e.event_time, e.venue, e.address,
+            format_price(e.price), e.url,
         )
         if e.source not in _MIRROR_SOURCES:
             result.append(display)
