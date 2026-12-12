@@ -50,8 +50,8 @@ CLASSIC = "Классика / обо всём"
 MOVIES = "Кино, музыка, сериалы, мультфильмы"
 MUSIC = "Музыка"
 
-# Эти игры всегда идут в «Прочее», даже если в названии есть «Квиз, плиз!»
-# или «КМС».
+# Эти игры идут в «Прочее», даже если в названии есть «Квиз, плиз!». Но если
+# игра про кино («КМС: Черный юмор»), она остаётся в кино.
 _FORCE_OTHER = re.compile(
     r"черн\w* (квиз|юмор)|квиз.?сюрприз|географ|вокруг света|литератур"
 )
@@ -59,7 +59,7 @@ _FORCE_OTHER = re.compile(
 
 def themes_of(title: str, source: str = "") -> set[str]:
     text = title.lower().replace("ё", "е")
-    if _FORCE_OTHER.search(text):
+    if _FORCE_OTHER.search(text) and not THEMES[MOVIES].search(text):
         return {OTHER}
     found = {name for name, pattern in THEMES.items() if pattern.search(text)}
     # Кино и музыка — своя категория: такие игры не дублируем в «Музыке».
