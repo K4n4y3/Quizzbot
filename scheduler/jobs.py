@@ -20,6 +20,13 @@ class ScrapeResult:
     seconds: float
 
 
+_RETRY_PAUSE_S = 15
+
+
+def _needs_retry(parser: BaseParser, events: list) -> bool:
+    return not parser.last_ok or (not events and not parser.may_be_empty)
+
+
 async def fetch_all(parsers: list[BaseParser], max_concurrent: int = 1) -> list[list]:
     """
     Собирает данные со всех источников. Браузерные парсеры работают во
@@ -42,7 +49,18 @@ async def fetch_all(parsers: list[BaseParser], max_concurrent: int = 1) -> list[
         return await parser.fetch()
 
     async with shared_browser():
-        return await asyncio.gather(*(_run(p) for p in parsers))
+        results = list(await asyncio.gather(*(_run(p) for p in parsers)))
+
+        # Сайты иногда не отвечают с первого раза (таймаут на минуту-другую).
+        # Вторая попытка — когда остальные уже собраны, после паузы.
+        failed = [i for i, p in enumerate(parsers) if _needs_retry(p, results[i])]
+        if failed:
+            logger.info("Вторая попытка: %s", ", ".join(parsers[i].source_name for i in failed))
+            await asyncio.sleep(_RETRY_PAUSE_S)
+            retried = await asyncio.gather(*(_run(parsers[i]) for i in failed))
+            for i, events in zip(failed, retried):
+                results[i] = events
+        return results
 
 
 async def run_all_parsers(
