@@ -16,11 +16,16 @@ Vue-приложение, расписание рендерится клиент
       строка 0: <p>дата и время</p>
       строка 1: <div><p class="venue">площадка</p><p class="venue">адрес</p></div>
       строка 2: <p>цена</p>
+
+Тип игры ("Music Quiz") в тексте карточки не пишут — он только на картинке
+афиши и в ссылке "добавить в календарь" над панелью (параметр text), оттуда
+и берём.
 """
 
 from __future__ import annotations
 
 import logging
+from urllib.parse import parse_qs, urlsplit
 
 from parsers.browser import goto, open_page, wait_for_items
 
@@ -32,6 +37,14 @@ logger = logging.getLogger(__name__)
 
 BASE_URL = "https://ast.mzgb.net/"
 PANEL_SELECTOR = "div.p-6.bg-white"
+
+
+def full_title(title: str, calendar_url: str | None) -> str:
+    """"2020-е" + ссылка с типом Music Quiz -> "Music Quiz: 2020-е"."""
+    game_type = parse_qs(urlsplit(calendar_url or "").query).get("text", [""])[0].strip()
+    if title and "music" in game_type.lower() and game_type.lower() not in title.lower():
+        return f"{game_type}: {title}"
+    return title
 
 
 class MozgoQuizParser(BaseParser):
@@ -59,9 +72,14 @@ class MozgoQuizParser(BaseParser):
                 address = await venue_ps.nth(1).text_content() if await venue_ps.count() > 1 else None
                 price = await rows.nth(2).locator("p").first.text_content()
 
+                calendar = panel.locator("xpath=..").locator("a[href*='calendar.google']")
+                calendar_url = (
+                    await calendar.first.get_attribute("href") if await calendar.count() > 0 else None
+                )
+
                 cards_data.append(
                     {
-                        "title": (title or "").strip(),
+                        "title": full_title((title or "").strip(), calendar_url),
                         "raw_date": (raw_date or "").strip(),
                         "venue": (venue or "").strip(),
                         "address": (address or "").strip(),
