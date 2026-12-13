@@ -3,100 +3,152 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Квизы Астаны</title>
+  <title>Квизы Астана</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="app/app.css?v=7">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app/app.css?v=8">
 </head>
 <body>
-  <!-- Афиша -->
+  <!-- Рисунки шапок: силуэт города, лапка, сердечко -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="skyline" viewBox="0 0 390 110">
+      <path d="M0 110V84h16V66h20v18h10V52h22v32h12V70h18v40z"/>
+      <path d="M104 110c14-12 28-36 37-66 9 30 24 54 42 66z"/>
+      <path d="M194 110V74h18V58h16v52z"/>
+      <path d="M262 110l7-58h6l7 58z"/>
+      <path d="M254 34c2 12 9 18 18 20 9-2 16-8 18-20-4 6-10 9-18 9s-14-3-18-9z"/>
+      <circle cx="272" cy="28" r="12"/>
+      <path d="M300 110V62l12-12 12 12v48zM332 110V78h16V44h18v34h24v32z"/>
+    </symbol>
+    <symbol id="paw" viewBox="0 0 24 24">
+      <ellipse cx="5" cy="11" rx="2.2" ry="3"/><ellipse cx="9.5" cy="6" rx="2.2" ry="3.1"/>
+      <ellipse cx="14.5" cy="6" rx="2.2" ry="3.1"/><ellipse cx="19" cy="11" rx="2.2" ry="3"/>
+      <path d="M12 11c3 0 6 4 6 7 0 2-1.5 3-3 3-1.2 0-2-.6-3-.6s-1.8.6-3 .6c-1.5 0-3-1-3-3 0-3 3-7 6-7z"/>
+    </symbol>
+    <symbol id="doodle-heart" viewBox="0 0 24 24">
+      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+
+  <!-- Расписание -->
   <section class="view" id="view-afisha">
-    <header class="top with-action">
-      <div>
-        <p class="date-line" id="date-line">Загружаю расписание…</p>
-        <h1 id="headline">Куда идём?</h1>
-      </div>
+    <header class="hero">
+      <svg class="skyline" aria-hidden="true"><use href="#skyline"/></svg>
+      <svg class="paw p1" aria-hidden="true"><use href="#paw"/></svg>
+      <svg class="paw p2" aria-hidden="true"><use href="#paw"/></svg>
+      <svg class="doodle" aria-hidden="true"><use href="#doodle-heart"/></svg>
+      <h1>Квизы<br>Астана</h1>
       <button class="round-btn" id="scheme-btn" type="button" aria-label="Тема оформления"></button>
     </header>
 
-    <div class="tiles" id="tiles" role="group" aria-label="Темы"></div>
-
-    <div class="periods" id="periods" role="group" aria-label="Период">
-      <button type="button" data-period="today">Сегодня</button>
-      <button type="button" data-period="3">3 дня</button>
-      <button type="button" data-period="7">Неделя</button>
-      <button type="button" data-period="14">2 недели</button>
-      <button type="button" data-period="all">Всё</button>
-    </div>
-
-    <div class="search-row">
-      <label class="search">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="search" placeholder="Игра, квиз, бар" autocomplete="off" aria-label="Поиск">
-      </label>
-      <button class="round-btn" id="toggle-calendar" type="button" aria-label="Календарь" aria-expanded="false" aria-controls="calendar">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-      </button>
-      <button class="round-btn" id="toggle-filters" type="button" aria-label="Организаторы" aria-expanded="false" aria-controls="filters">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-        <span class="badge" id="filter-count" hidden></span>
-      </button>
-    </div>
-
-    <section class="panel" id="calendar" aria-label="Календарь" hidden>
-      <div class="cal-head">
-        <button class="round-btn small" id="prev-month" type="button" aria-label="Предыдущий месяц">‹</button>
-        <strong id="month-title"></strong>
-        <button class="round-btn small" id="next-month" type="button" aria-label="Следующий месяц">›</button>
+    <div class="sheet">
+      <div class="periods" id="periods" role="group" aria-label="Период">
+        <button type="button" data-period="today">Сегодня</button>
+        <button type="button" data-period="7">Неделя</button>
+        <button type="button" data-period="30">Месяц</button>
       </div>
-      <div class="cal-grid" id="cal-grid"></div>
-    </section>
 
-    <section class="panel" id="filters" aria-label="Организаторы" hidden>
-      <p class="filter-label">Организаторы</p>
-      <div class="chips" id="org-chips"></div>
-      <button class="link-btn" id="reset-filters" type="button">Сбросить все фильтры</button>
-    </section>
+      <div class="search-row">
+        <label class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="search" placeholder="Игра, квиз, бар" autocomplete="off" aria-label="Поиск">
+        </label>
+        <button class="round-btn" id="toggle-calendar" type="button" aria-label="Календарь" aria-expanded="false" aria-controls="calendar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        </button>
+        <button class="round-btn" id="toggle-filters" type="button" aria-label="Организаторы" aria-expanded="false" aria-controls="filters">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/></svg>
+          <span class="badge" id="filter-count" hidden></span>
+        </button>
+      </div>
 
-    <div class="bar-filter" id="bar-filter" hidden></div>
+      <section class="panel" id="calendar" aria-label="Календарь" hidden>
+        <div class="cal-head">
+          <button class="round-btn small" id="prev-month" type="button" aria-label="Предыдущий месяц">‹</button>
+          <strong id="month-title"></strong>
+          <button class="round-btn small" id="next-month" type="button" aria-label="Следующий месяц">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </section>
 
-    <main id="list" aria-live="polite"></main>
+      <section class="panel" id="filters" aria-label="Организаторы" hidden>
+        <p class="filter-label">Организаторы</p>
+        <div class="chips" id="org-chips"></div>
+        <button class="link-btn" id="reset-filters" type="button">Сбросить все фильтры</button>
+      </section>
+
+      <div class="theme-chips" id="theme-chips" role="group" aria-label="Темы"></div>
+      <div class="bar-filter" id="bar-filter" hidden></div>
+
+      <div class="list-head">
+        <div>
+          <h2 id="headline">Загружаю расписание…</h2>
+          <p class="sub" id="date-line"></p>
+        </div>
+        <button class="link-btn" id="show-all" type="button">Все →</button>
+      </div>
+      <main id="list" aria-live="polite"></main>
+    </div>
   </section>
 
   <!-- Темы -->
-  <section class="view" id="view-themes" hidden>
+  <section class="view padded" id="view-themes" hidden>
     <header class="top">
-      <p class="date-line">Все игры на ближайшие недели</p>
-      <h1>Темы</h1>
+      <h1>Темы квизов</h1>
+      <p class="sub">Все игры на ближайшие недели</p>
     </header>
     <div class="theme-grid" id="theme-grid"></div>
   </section>
 
   <!-- Бары -->
-  <section class="view" id="view-bars" hidden>
+  <section class="view padded" id="view-bars" hidden>
     <header class="top">
-      <p class="date-line" id="bars-line"></p>
       <h1>Бары</h1>
+      <p class="sub" id="bars-line"></p>
     </header>
-    <div class="map" id="map" role="region" aria-label="Карта баров"></div>
-    <div id="bars"></div>
+    <div class="periods two" id="bars-mode" role="group" aria-label="Вид">
+      <button type="button" data-mode="map">На карте</button>
+      <button type="button" data-mode="list">Списком</button>
+    </div>
+    <div id="bars-map-box">
+      <div class="map" id="map" role="region" aria-label="Карта баров"></div>
+      <div id="bar-detail" aria-live="polite"></div>
+    </div>
+    <div id="bars" hidden></div>
   </section>
 
   <!-- Избранное -->
   <section class="view" id="view-fav" hidden>
-    <header class="top">
-      <p class="date-line">Игры, отмеченные сердечком</p>
-      <h1>Избранное</h1>
+    <header class="hero">
+      <svg class="paw p1" aria-hidden="true"><use href="#paw"/></svg>
+      <svg class="paw p2" aria-hidden="true"><use href="#paw"/></svg>
+      <svg class="doodle" aria-hidden="true"><use href="#doodle-heart"/></svg>
+      <h1>Избранные<br>игры</h1>
     </header>
-    <div id="fav-list"></div>
+    <div class="sheet">
+      <div id="fav-team" hidden>
+        <label class="filter-label" for="fav-message">Сообщение для команды</label>
+        <input class="message" id="fav-message" type="text" maxlength="200" value="Ребята, на какой квиз идём?">
+        <p class="sub">Галочкой отмечены игры, которые уйдут в чат</p>
+      </div>
+      <div id="fav-list"></div>
+    </div>
+    <div class="send-bar" id="send-bar" hidden>
+      <button class="primary-btn" id="send-favs" type="button"></button>
+    </div>
   </section>
+
+  <!-- Карточка игры -->
+  <div class="overlay" id="overlay" hidden>
+    <div class="game-sheet" id="game-sheet" role="dialog" aria-modal="true" aria-labelledby="game-title" tabindex="-1"></div>
+  </div>
 
   <nav class="tabbar" id="tabbar" aria-label="Разделы">
     <button type="button" data-view="afisha" class="active" aria-current="page">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/></svg>
-      <span>Афиша</span>
+      <span>Расписание</span>
     </button>
     <button type="button" data-view="themes">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
@@ -112,6 +164,6 @@
     </button>
   </nav>
 
-  <script src="app/app.js?v=7"></script>
+  <script src="app/app.js?v=8"></script>
 </body>
 </html>

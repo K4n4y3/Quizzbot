@@ -27,51 +27,38 @@ const ORG_COLORS = {
   "talqyla": "#00a693", "alibi": "#9c6ade",
 };
 
-// Темы: короткое имя, цвет плитки (белый текст на нём читается, контраст ≥ 4.5)
-// и значок. Порядок — приоритет: у игры с несколькими темами полоска
-// карточки берёт первую, самую конкретную.
 const ICONS = {
-  bulb: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z",
-  film: "M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4",
-  note: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
-  star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z",
-  tv: "M3 7h18v12H3zM8 3l4 4 4-4",
-  search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4",
-  smile: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01",
-  ball: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5l3.8 2.8-1.5 4.4H9.7l-1.5-4.4zM12 3v4.5M21 10.3h-5.2M3 10.3h5.2M9.7 14.7L7 19.5M14.3 14.7l2.7 4.8",
-  flame: "M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 0 2 1 3 2 3 0-3-1-5.5.5-8z",
-  pad: "M6 8h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.4 1.8L15 14H9l-1.6 1.8A3 3 0 0 1 2 14v-2a4 4 0 0 1 4-4zM7 10.5v3M5.5 12h3M15 12h.01M17.5 11h.01",
-  dots: "M5 12h.01M12 12h.01M19 12h.01",
   heart: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z",
-  share: "M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12M7 8l5-5 5 5",
+  send: "M21 3L3 10.5l7 3.5 3.5 7zM21 3L10 14",
   sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
   moon: "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z",
   auto: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18",
   pin: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 7.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
   close: "M6 6l12 12M18 6L6 18",
+  next: "M9 5l7 7-7 7",
 };
+// Темы: полное имя, короткое имя, фон плитки, рисунок. Порядок — порядок
+// тегов в карточке игры, от самой конкретной темы к общей.
 const THEME_INFO = [
-  ["Аниме", "Аниме", "#be185d", "star"],
-  ["Дорамы", "Дорамы", "#e11d48", "tv"],
-  ["Детективы", "Детективы", "#475569", "search"],
-  ["Мемы", "Мемы", "#a16207", "smile"],
-  ["Футбол", "Футбол", "#15803d", "ball"],
-  ["18+", "18+", "#9f1239", "flame"],
-  ["Видеоигры", "Видеоигры", "#2563eb", "pad"],
-  ["Музыка", "Музыка", "#5b3fd6", "note"],
-  ["Кино, музыка, сериалы, мультфильмы", "Кино и сериалы", "#c2410c", "film"],
-  ["Классика / обо всём", "Классика", "#0f7a5c", "bulb"],
-  ["Прочее", "Разное", "#6b6876", "dots"],
+  ["Аниме", "Аниме", "#fbe3ee", "🌸"],
+  ["Дорамы", "Дорамы", "#fde4e4", "📺"],
+  ["Детективы", "Детективы", "#fdebd9", "🔍"],
+  ["Мемы", "Мемы", "#fdf3cf", "😂"],
+  ["Футбол", "Футбол", "#e0f2e3", "⚽"],
+  ["18+", "18+", "#fbdfe3", "🌶️"],
+  ["Видеоигры", "Видеоигры", "#e0e9fb", "🎮"],
+  ["Музыка", "Музыка", "#e8dffa", "🎵"],
+  ["Кино, музыка, сериалы, мультфильмы", "Кино и сериалы", "#f6e2f3", "🎬"],
+  ["Классика / обо всём", "Классика", "#dff1ee", "🧠"],
+  ["Прочее", "Разное", "#ece8f3", "😎"],
 ];
-const THEMES = new Map(THEME_INFO.map(([name, short, color, icon], i) =>
-  [name, { name, short, color, icon, order: i }]));
-const themeInfo = (name) => THEMES.get(name) || { name, short: name, color: "#6b6876", icon: "dots", order: 99 };
-const mainTheme = (e) => e.themes.map(themeInfo).sort((a, b) => a.order - b.order)[0] || themeInfo("Прочее");
+const THEMES = new Map(THEME_INFO.map(([name, short, tint, art], i) => [name, { name, short, tint, art, order: i }]));
+const themeInfo = (name) => THEMES.get(name) || { name, short: name, tint: "#ece8f3", art: "❓", order: 99 };
 
 const state = {
   data: null,
   view: "afisha",
-  period: "7",          // today | 3 | 7 | 14 | all
+  period: "7",          // today | 7 | 30 | all
   selectedDay: null,    // "YYYY-MM-DD" — выбран день в календаре
   search: "",
   orgs: new Set(),      // пусто — все организаторы
@@ -79,6 +66,10 @@ const state = {
   themes: new Set(),
   viewMonth: null,      // Date: первое число показываемого месяца
   favs: new Set(),
+  unpicked: new Set(),  // избранное, с которого сняли галочку: в подборку не идёт
+  barsMode: "map",      // map | list
+  barOnMap: null,       // бар, выбранный на карте
+  openGame: null,       // игра в открытой карточке
 };
 
 // --- утилиты ---------------------------------------------------------------
@@ -161,16 +152,22 @@ function systemIsDark() {
     : window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
+// Шапка Telegram продолжает верх страницы: сиреневый там, где есть рисунок.
+function syncTelegramColors() {
+  const css = getComputedStyle(document.documentElement);
+  const color = (name) => css.getPropertyValue(name).trim();
+  try {
+    if (tg && tg.isVersionAtLeast && tg.isVersionAtLeast("6.1")) {
+      tg.setHeaderColor(color(state.view === "afisha" || state.view === "fav" ? "--hero" : "--bg"));
+      tg.setBackgroundColor(color("--bg"));
+    }
+  } catch (_) { /* старый клиент Telegram — оставляем его цвета */ }
+}
+
 function applyColorScheme() {
   const dark = schemePref === "dark" || (schemePref === "auto" && systemIsDark());
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
-  try {
-    if (tg && tg.isVersionAtLeast && tg.isVersionAtLeast("6.1")) {
-      tg.setHeaderColor(bg);
-      tg.setBackgroundColor(bg);
-    }
-  } catch (_) { /* старый клиент Telegram — оставляем его цвета */ }
+  syncTelegramColors();
 
   const scheme = SCHEMES.find((x) => x.id === schemePref);
   const btn = document.getElementById("scheme-btn");
@@ -193,11 +190,7 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", app
 
 const BOT_LINK = "https://t.me/QuizzesAstana_bot";
 
-function shareGame(e) {
-  const when = `${capitalize(WD_FULL[weekday(e.date)])}, ${dayMonth(e.date)}${e.time ? `, ${e.time}` : ""}`;
-  const text = [`${e.source} — ${e.title}`, `🗓 ${when}`, `📍 ${e.place}`, e.price ? `💳 ${e.price}` : null]
-    .filter(Boolean).join("\n");
-  const url = e.url || BOT_LINK;
+function shareText(text, url) {
   const link = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
   if (tg && tg.openTelegramLink && tg.isVersionAtLeast && tg.isVersionAtLeast("6.1")) {
     tg.openTelegramLink(link);
@@ -206,6 +199,24 @@ function shareGame(e) {
   } else {
     window.open(link, "_blank", "noopener");
   }
+}
+
+const whenText = (e) => `${capitalize(WD_FULL[weekday(e.date)])}, ${dayMonth(e.date)}${e.time ? `, ${e.time}` : ""}`;
+const gameText = (e) => [`${e.source} — ${e.title}`, `🗓 ${whenText(e)}`, `📍 ${e.place}`, e.price ? `💳 ${e.price}` : null]
+  .filter(Boolean).join("\n");
+
+const shareGame = (e) => shareText(gameText(e), e.url || BOT_LINK);
+
+// Длина сообщения Telegram ограничена, поэтому игр в подборке не больше 12.
+const MAX_SHARED = 12;
+
+function shareFavs() {
+  const games = pickedFavs();
+  if (!games.length) return;
+  const message = document.getElementById("fav-message").value.trim();
+  const parts = games.slice(0, MAX_SHARED).map(gameText);
+  if (games.length > MAX_SHARED) parts.push(`…и ещё ${gamesWord(games.length - MAX_SHARED)}`);
+  shareText([message, ...parts].filter(Boolean).join("\n\n"), BOT_LINK);
 }
 
 // --- избранное ---------------------------------------------------------------
@@ -250,9 +261,11 @@ function loadFavs(onCloud) {
 function toggleFav(e) {
   const key = eventKey(e);
   if (state.favs.has(key)) state.favs.delete(key); else state.favs.add(key);
+  state.unpicked.delete(key);
   if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
   saveFavs();
   render();
+  if (state.openGame) renderGameSheet();
 }
 
 // --- фильтрация ------------------------------------------------------------
@@ -277,39 +290,29 @@ function dateRange() {
 }
 const inRange = (e, [from, to]) => e.date >= from && e.date <= to;
 
-// --- Афиша -----------------------------------------------------------------
+// --- Расписание --------------------------------------------------------------
+
+function relativeDay(iso) {
+  const today = state.data.today;
+  return capitalize(iso === today ? "сегодня" : iso === addDays(today, 1) ? "завтра" : WD_FULL[weekday(iso)]);
+}
 
 function renderHeader(visibleCount) {
-  const today = state.data.today;
   const [from, to] = dateRange();
-  let headline, line;
-  if (from === to) {
-    const when = from === today ? "сегодня" : from === addDays(today, 1) ? "завтра" : dayMonth(from);
-    headline = `Куда идём ${when}?`;
-    line = `${capitalize(WD_FULL[weekday(from)])}, ${dayMonth(from)}`;
-  } else if (state.period === "all") {
-    headline = "Все игры";
-    const last = state.data.events.length ? state.data.events[state.data.events.length - 1].date : today;
-    line = `${dayMonth(today)} – ${dayMonth(last)}`;
-  } else {
-    headline = state.period === "7" ? "Куда идём на неделе?" : "Куда идём на днях?";
-    line = `${dayMonth(from)} – ${dayMonth(to)}`;
+  const all = !state.selectedDay && state.period === "all";
+  let headline, range = "";
+  if (from === to) headline = `${relativeDay(from)}, ${dayMonth(from)}`;
+  else if (all) headline = "Все игры";
+  else {
+    headline = state.period === "7" ? "Ближайшая неделя" : "Ближайший месяц";
+    range = `${dayMonth(from)} – ${dayMonth(to)} · `;
   }
   document.getElementById("headline").textContent = headline;
-  document.getElementById("date-line").textContent = `${line} · ${gamesWord(visibleCount)}`;
+  document.getElementById("date-line").textContent = range + gamesWord(visibleCount);
+  document.getElementById("show-all").hidden = all;
 }
 
-function tileButton(info, count, active, onclick) {
-  return el("button", {
-    class: "tile" + (active ? " active" : ""), type: "button", style: `--c:${info.color}`,
-    "aria-pressed": String(active), onclick,
-  },
-  el("span", { class: "ico" }, icon(info.icon)),
-  el("span", { class: "name" }, info.short),
-  el("span", { class: "cnt" }, gamesWord(count)));
-}
-
-function renderTiles(base) {
+function renderThemeChips(base) {
   const range = dateRange();
   const counts = new Map();
   for (const e of base) {
@@ -317,16 +320,19 @@ function renderTiles(base) {
     for (const t of e.themes) counts.set(t, (counts.get(t) || 0) + 1);
   }
   for (const t of state.themes) if (!counts.has(t)) counts.set(t, 0);
-  // Выбранные плитки — первыми, чтобы не прятались за краем ленты.
+  // Выбранные темы — первыми, чтобы не прятались за краем ленты.
   const items = [...counts].sort((a, b) =>
     state.themes.has(b[0]) - state.themes.has(a[0]) ||
     (a[0] === "Прочее") - (b[0] === "Прочее") || b[1] - a[1] || themeInfo(a[0]).order - themeInfo(b[0]).order);
-  const box = document.getElementById("tiles");
-  box.classList.toggle("has-active", state.themes.size > 0);
-  box.replaceChildren(...items.map(([name, n]) => tileButton(themeInfo(name), n, state.themes.has(name), () => {
-    if (state.themes.has(name)) state.themes.delete(name); else state.themes.add(name);
-    render();
-  })));
+  const chip = (active, onclick, ...content) => el("button", {
+    class: "chip" + (active ? " active" : ""), type: "button", "aria-pressed": String(active), onclick,
+  }, ...content);
+  document.getElementById("theme-chips").replaceChildren(
+    chip(!state.themes.size, () => { state.themes.clear(); render(); }, "Все темы"),
+    ...items.map(([name, n]) => chip(state.themes.has(name), () => {
+      if (state.themes.has(name)) state.themes.delete(name); else state.themes.add(name);
+      render();
+    }, themeInfo(name).short, el("span", { class: "cnt" }, n))));
 }
 
 function renderCalendar(filtered) {
@@ -393,40 +399,34 @@ function renderOrgChips() {
   badge.textContent = state.orgs.size;
 }
 
-function gameCard(e) {
-  const th = mainTheme(e);
+function favButton(e) {
   const fav = state.favs.has(eventKey(e));
+  return el("button", {
+    class: "fav", type: "button", "aria-pressed": String(fav),
+    "aria-label": fav ? "Убрать из избранного" : "В избранное", onclick: () => toggleFav(e),
+  }, icon("heart", 22));
+}
+
+function gameCard(e, before = null) {
   return el("article", { class: "game" },
-    el("div", { class: "band", style: `--c:${th.color}` },
-      el("span", { class: "time" }, e.time || "—"),
-      el("span", { class: "th" }, th.short)),
-    el("div", { class: "body" },
-      el("div", { class: "title" }, e.title),
-      el("div", { class: "meta", style: `--org:${orgColor(e.source)}` },
-        el("span", { class: "dot" }), el("span", { class: "org" }, e.source), " · ", e.place),
-      (e.price || e.url) ? el("div", { class: "foot" },
-        el("span", { class: "price" }, e.price || ""),
-        e.url ? el("button", { class: "go", type: "button", onclick: () => openLink(e.url) }, "Записаться →") : null,
-      ) : null),
-    el("div", { class: "actions" },
-      el("button", {
-        class: "fav", type: "button", "aria-pressed": String(fav),
-        "aria-label": fav ? "Убрать из избранного" : "В избранное", onclick: () => toggleFav(e),
-      }, icon("heart", 20)),
-      el("button", {
-        class: "share", type: "button", "aria-label": "Поделиться игрой", onclick: () => shareGame(e),
-      }, icon("share", 20))));
+    before,
+    el("button", { class: "open", type: "button", "aria-haspopup": "dialog", onclick: () => openGame(e) },
+      el("span", { class: "time-pill" }, e.time || "—"),
+      el("span", { class: "body" },
+        el("span", { class: "org" }, e.source),
+        el("span", { class: "title" }, e.title),
+        el("span", { class: "place" }, icon("pin", 13), el("span", {}, e.place)),
+        e.price ? el("span", { class: "price" }, e.price) : null)),
+    favButton(e));
 }
 
 function dayHeader(iso, count) {
-  const today = state.data.today;
-  const rel = iso === today ? "сегодня" : iso === addDays(today, 1) ? "завтра" : WD_FULL[weekday(iso)];
   return el("div", { class: "day-head" },
-    el("h2", {}, `${rel}, ${dayMonth(iso)}`),
+    el("h3", {}, `${relativeDay(iso)}, ${dayMonth(iso)}`),
     el("span", { class: "count" }, gamesWord(count)));
 }
 
-function gamesByDay(games, emptyText) {
+function gamesByDay(games, emptyText, { card = gameCard, headers = true } = {}) {
   if (!games.length) return [el("p", { class: "empty-state" }, emptyText)];
   const byDay = new Map();
   for (const e of games) {
@@ -436,7 +436,8 @@ function gamesByDay(games, emptyText) {
   const nodes = [];
   for (const [iso, list] of [...byDay].sort((a, b) => a[0].localeCompare(b[0]))) {
     list.sort((a, b) => (a.time || "99").localeCompare(b.time || "99"));
-    nodes.push(dayHeader(iso, list.length), ...list.map(gameCard));
+    if (headers) nodes.push(dayHeader(iso, list.length));
+    nodes.push(...list.map((e) => card(e)));
   }
   return nodes;
 }
@@ -447,7 +448,7 @@ function renderAfisha() {
   const range = dateRange();
   const visible = filtered.filter((e) => inRange(e, range));
   renderHeader(visible.length);
-  renderTiles(base);
+  renderThemeChips(base);
   renderCalendar(filtered);
   renderOrgChips();
   const barBox = document.getElementById("bar-filter");
@@ -458,8 +459,88 @@ function renderAfisha() {
       onclick: () => { state.bar = null; render(); },
     }, icon("pin", 16), state.bar, icon("close", 16)));
   }
-  document.getElementById("list").replaceChildren(...gamesByDay(visible, "Под эти условия игр не нашлось."));
+  document.getElementById("list").replaceChildren(...gamesByDay(visible, "Под эти условия игр не нашлось.",
+    { headers: range[0] !== range[1] })); // для одного дня дата уже есть в заголовке
 }
+
+// --- карточка игры -------------------------------------------------------------
+
+let sheetOpener = null;
+
+function openGame(e) {
+  state.openGame = e;
+  sheetOpener = document.activeElement;
+  renderGameSheet();
+  document.getElementById("overlay").hidden = false;
+  document.body.classList.add("locked");
+  const sheet = document.getElementById("game-sheet");
+  sheet.scrollTop = 0;
+  sheet.focus();
+  syncBackButton();
+}
+
+function closeGame() {
+  if (!state.openGame) return;
+  state.openGame = null;
+  document.getElementById("overlay").hidden = true;
+  document.body.classList.remove("locked");
+  if (sheetOpener && sheetOpener.isConnected) sheetOpener.focus({ preventScroll: true });
+  syncBackButton();
+}
+
+function renderGameSheet() {
+  const e = state.openGame;
+  const themes = e.themes.map(themeInfo).sort((a, b) => a.order - b.order);
+  const fact = (name, value) => el("div", { class: "fact" }, el("dt", {}, name), el("dd", {}, value));
+  const knownPlace = e.venue !== "место уточняется";
+  let placeButton = null;
+  if (knownPlace && e.bar_lat != null) {
+    placeButton = el("button", {
+      class: "mini-btn", type: "button", onclick: () => { closeGame(); showBarOnMap(e.bar); },
+    }, "На карте");
+  } else if (knownPlace) {
+    placeButton = el("button", {
+      class: "mini-btn", type: "button", onclick: () => open2gis({ name: e.bar, address: e.bar_address }),
+    }, "2GIS");
+  }
+  document.getElementById("game-sheet").replaceChildren(
+    el("div", { class: "head" },
+      el("div", { class: "tags" }, ...themes.map((t) => el("span", { class: "tag" }, t.short))),
+      favButton(e),
+      el("button", { class: "round-btn", type: "button", "aria-label": "Закрыть", onclick: closeGame }, icon("close", 20))),
+    el("p", { class: "org" }, e.source),
+    el("h2", { id: "game-title" }, e.title),
+    el("dl", { class: "facts" },
+      fact("Когда", `${dayMonth(e.date)}, ${WD_SHORT[weekday(e.date)]}${e.time ? `, ${e.time}` : ""}`),
+      fact("Цена", e.price || "не указана")),
+    el("div", { class: "place-row" },
+      el("div", {},
+        el("div", { class: "name" }, knownPlace ? e.bar : "Место уточняется"),
+        knownPlace && e.bar_address ? el("div", { class: "addr" }, e.bar_address) : null),
+      placeButton || ""),
+    el("div", { class: "sheet-actions" },
+      e.url
+        ? el("button", { class: "primary-btn", type: "button", onclick: () => openLink(e.url) }, "Записаться на сайте")
+        : el("p", { class: "sheet-note" }, "Ссылки на запись нет — запишитесь у организатора."),
+      el("button", { class: "soft-btn", type: "button", onclick: () => shareGame(e) }, icon("send", 18), "Отправить друзьям")));
+}
+
+document.getElementById("overlay").addEventListener("click", (ev) => {
+  if (ev.target.id === "overlay") closeGame();
+});
+document.addEventListener("keydown", (ev) => {
+  if (!state.openGame) return;
+  if (ev.key === "Escape") closeGame();
+  if (ev.key !== "Tab") return;
+  // Пока карточка открыта, Tab ходит только по её кнопкам.
+  const buttons = [...document.querySelectorAll("#game-sheet button")];
+  const first = buttons[0], last = buttons[buttons.length - 1];
+  if (ev.shiftKey && (document.activeElement === first || document.activeElement.id === "game-sheet")) {
+    ev.preventDefault(); last.focus();
+  } else if (!ev.shiftKey && document.activeElement === last) {
+    ev.preventDefault(); first.focus();
+  }
+});
 
 // --- Темы, Бары, Избранное ---------------------------------------------------
 
@@ -469,12 +550,19 @@ function renderThemes() {
   const items = [...counts].sort((a, b) =>
     (a[0] === "Прочее") - (b[0] === "Прочее") || b[1] - a[1]);
   document.getElementById("theme-grid").replaceChildren(...items.map(([name, n]) =>
-    tileButton(themeInfo(name), n, false, () => {
-      state.themes = new Set([name]);
-      state.period = "all";
-      state.selectedDay = null;
-      showView("afisha");
-    })));
+    el("button", {
+      class: "tile", type: "button", style: `--tint:${themeInfo(name).tint}`,
+      onclick: () => {
+        resetFilters();
+        state.themes.add(name);
+        state.period = "all";
+        state.selectedDay = null;
+        showView("afisha");
+      },
+    },
+    el("span", { class: "art", "aria-hidden": "true" }, themeInfo(name).art),
+    el("span", { class: "name" }, themeInfo(name).short),
+    el("span", { class: "cnt" }, gamesWord(n)))));
 }
 
 // Карта: Leaflet и плитки OpenStreetMap грузятся только
@@ -512,28 +600,29 @@ function setMapTiles() {
   }).addTo(mapState.map);
 }
 
-function barPopup(bar) {
-  const next = bar.next;
-  return el("div", { class: "popup" },
-    el("div", { class: "name" }, bar.name),
-    bar.address ? el("div", { class: "addr" }, bar.address) : null,
-    el("div", { class: "next" }, `${gamesWord(bar.games.length)} · ближайшая `,
-      el("b", {}, `${dayMonth(next.date)}${next.time ? `, ${next.time}` : ""}`)),
-    el("div", { class: "row" },
-      el("button", { class: "primary", type: "button", onclick: () => showBarGames(bar.name) }, "Игры здесь"),
-      el("button", { class: "secondary", type: "button", onclick: () => open2gis(bar) }, "2GIS")));
-}
-
 function open2gis(bar) {
   const query = bar.address ? `${bar.name}, ${bar.address}` : bar.name;
   openLink(`https://2gis.kz/astana/search/${encodeURIComponent(query)}`);
 }
 
 function showBarGames(name) {
+  resetFilters();
   state.bar = name;
   state.period = "all";
   state.selectedDay = null;
   showView("afisha");
+}
+
+function showBarOnMap(name) {
+  state.barsMode = "map";
+  state.barOnMap = name;
+  showView("bars");
+  focusBar(name);
+}
+
+function selectBar(name) {
+  state.barOnMap = name;
+  renderBars();
 }
 
 async function renderMap(list) {
@@ -543,9 +632,10 @@ async function renderMap(list) {
     await loadLeaflet();
   } catch (_) {
     mapState.failed = true;
-    box.replaceChildren(el("div", { class: "map-note" }, "Карта не загрузилась. Список баров — ниже."));
+    box.replaceChildren(el("div", { class: "map-note" }, "Карта не загрузилась. Откройте бары списком."));
     return;
   }
+  if (document.getElementById("map").offsetParent === null) return; // пока грузилось, вкладку сменили
   const L = window.L;
   if (!mapState.map) {
     mapState.map = L.map(box, { zoomControl: false, attributionControl: true }).setView(ASTANA, 12);
@@ -560,11 +650,12 @@ async function renderMap(list) {
   const points = [];
   for (const bar of list) {
     if (bar.lat == null) continue;
-    const pin = el("div", { class: "pin" }, el("span", {}, bar.games.length));
+    const active = bar.name === state.barOnMap;
+    const pin = el("div", { class: "pin" + (active ? " active" : "") }, el("span", {}, bar.games.length));
     const marker = L.marker([bar.lat, bar.lon], {
-      icon: L.divIcon({ html: pin, className: "", iconSize: [32, 32], iconAnchor: [16, 32], popupAnchor: [0, -30] }),
-      title: bar.name, alt: bar.name, keyboard: true,
-    }).bindPopup(() => barPopup(bar), { closeButton: true, autoPanPadding: [20, 20] });
+      icon: L.divIcon({ html: pin, className: "", iconSize: [34, 34], iconAnchor: [17, 38] }),
+      title: bar.name, alt: bar.name, keyboard: true, zIndexOffset: active ? 1000 : 0,
+    }).on("click", () => selectBar(bar.name));
     marker.addTo(mapState.layer);
     mapState.markers.set(bar.name, marker);
     points.push([bar.lat, bar.lon]);
@@ -575,12 +666,11 @@ async function renderMap(list) {
   }
 }
 
-function focusBar(name) {
+// Карта может ещё грузиться, поэтому наводимся после отрисовки меток.
+async function focusBar(name) {
+  await mapState.rendered;
   const marker = mapState.markers.get(name);
-  if (!marker) return;
-  document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "start" });
-  mapState.map.flyTo(marker.getLatLng(), 15, { duration: 0.6 });
-  marker.openPopup();
+  if (marker) mapState.map.setView(marker.getLatLng(), 15);
 }
 
 function renderBars() {
@@ -598,26 +688,70 @@ function renderBars() {
   }
   document.getElementById("bars-line").textContent =
     `${list.length} ${plural(list.length, "место", "места", "мест")} с играми`;
-  document.getElementById("bars").replaceChildren(...list.map((bar) => {
-    const onMap = bar.lat != null;
-    return el("div", { class: "bar-item" + (onMap ? "" : " no-geo") },
-      el("div", {
-        class: "body", role: onMap ? "button" : null, tabindex: onMap ? "0" : null,
-        onclick: onMap ? () => focusBar(bar.name) : null,
-      },
-        el("div", { class: "name" }, bar.name),
-        bar.address ? el("div", { class: "addr" }, bar.address) : null,
-        el("div", { class: "next" }, `${gamesWord(bar.games.length)} · ближайшая `,
-          el("b", {}, `${dayMonth(bar.next.date)}${bar.next.time ? `, ${bar.next.time}` : ""}`))),
-      el("button", { class: "map-btn", type: "button", onclick: () => showBarGames(bar.name) }, "Игры"));
-  }));
-  renderMap(list);
+  const mapMode = state.barsMode === "map";
+  document.querySelectorAll("#bars-mode button").forEach((b) => {
+    const on = b.dataset.mode === state.barsMode;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  document.getElementById("bars-map-box").hidden = !mapMode;
+  document.getElementById("bars").hidden = mapMode;
+
+  if (!mapMode) {
+    document.getElementById("bars").replaceChildren(...list.map((bar) => el("button", {
+      class: "bar-item", type: "button",
+      onclick: () => (bar.lat != null ? showBarOnMap(bar.name) : showBarGames(bar.name)),
+    },
+    el("span", { class: "body" },
+      el("span", { class: "name" }, bar.name),
+      bar.address ? el("span", { class: "addr" }, bar.address) : null,
+      el("span", { class: "next" }, `${gamesWord(bar.games.length)} · ближайшая `,
+        el("b", {}, `${dayMonth(bar.next.date)}${bar.next.time ? `, ${bar.next.time}` : ""}`))),
+    icon("next", 18))));
+    return;
+  }
+
+  // Пока бар не выбран, показываем тот, где игр больше всего.
+  const bar = list.find((b) => b.name === state.barOnMap) || list.find((b) => b.lat != null);
+  state.barOnMap = bar ? bar.name : null;
+  document.getElementById("bar-detail").replaceChildren(...(!bar ? [] : [
+    el("div", { class: "bar-card" },
+      el("div", {}, el("h2", {}, bar.name), bar.address ? el("div", { class: "addr" }, bar.address) : null),
+      el("button", { class: "mini-btn", type: "button", onclick: () => open2gis(bar) }, "2GIS")),
+    ...gamesByDay(bar.games, "Игр пока нет."),
+  ]));
+  mapState.rendered = renderMap(list);
+}
+
+const favGames = () => state.data.events.filter((e) => state.favs.has(eventKey(e)));
+const pickedFavs = () => favGames().filter((e) => !state.unpicked.has(eventKey(e)));
+
+function renderSendBar() {
+  const n = pickedFavs().length;
+  const btn = document.getElementById("send-favs");
+  btn.disabled = !n;
+  btn.replaceChildren(icon("send", 18), n ? `Отправить подборку команде (${n})` : "Отметьте игры галочкой");
 }
 
 function renderFavs() {
-  const games = state.data.events.filter((e) => state.favs.has(eventKey(e)));
+  const games = favGames();
+  document.getElementById("fav-team").hidden = !games.length;
+  document.getElementById("send-bar").hidden = !games.length;
+  renderSendBar();
+  const card = (e) => {
+    const key = eventKey(e);
+    const box = el("input", {
+      type: "checkbox", "aria-label": `Отправить команде: ${e.source}, ${e.title}`,
+      onchange: (ev) => {
+        if (ev.target.checked) state.unpicked.delete(key); else state.unpicked.add(key);
+        renderSendBar();
+      },
+    });
+    box.checked = !state.unpicked.has(key);
+    return gameCard(e, el("label", { class: "pick" }, box));
+  };
   document.getElementById("fav-list").replaceChildren(...gamesByDay(games,
-    "Пока пусто. Нажмите на сердечко у игры в афише — она появится здесь."));
+    "Пока пусто. Нажмите на сердечко у игры в расписании — она появится здесь.", { card }));
 }
 
 // --- общее -------------------------------------------------------------------
@@ -635,13 +769,14 @@ function setPanel(buttonId, panelId, open) {
 
 function syncBackButton() {
   if (!backButton) return;
-  const needed = state.view !== "afisha" || PANELS.some(([, id]) => !document.getElementById(id).hidden);
+  const needed = state.openGame || state.view !== "afisha" || PANELS.some(([, id]) => !document.getElementById(id).hidden);
   if (needed) backButton.show(); else backButton.hide();
 }
 
 if (backButton) {
   backButton.onClick(() => {
-    if (state.view !== "afisha") showView("afisha");
+    if (state.openGame) closeGame();
+    else if (state.view !== "afisha") showView("afisha");
     else PANELS.forEach(([btn, id]) => setPanel(btn, id, false));
   });
 }
@@ -671,11 +806,12 @@ function showView(view) {
     }
   } catch (_) { /* старый клиент */ }
   window.scrollTo(0, 0);
+  syncTelegramColors();
   render();
 }
 
-// Горизонтальные ленты (темы, периоды) на ноутбуке: колесо мыши крутит их
-// вбок, а ещё их можно тянуть мышью. На телефоне работает обычный свайп.
+// Горизонтальная лента тем на ноутбуке: колесо мыши крутит её
+// вбок, а ещё её можно тянуть мышью. На телефоне работает обычный свайп.
 function enableMouseScroll(strip) {
   strip.addEventListener("wheel", (ev) => {
     if (strip.scrollWidth <= strip.clientWidth || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
@@ -702,13 +838,12 @@ function enableMouseScroll(strip) {
   const stop = () => { dragging = false; strip.classList.remove("dragging"); };
   strip.addEventListener("pointerup", stop);
   strip.addEventListener("pointercancel", stop);
-  // После перетаскивания отпускание кнопки — не нажатие на плитку.
+  // После перетаскивания отпускание кнопки — не нажатие на тему.
   strip.addEventListener("click", (ev) => {
     if (moved) { ev.stopPropagation(); ev.preventDefault(); moved = false; }
   }, true);
 }
-enableMouseScroll(document.getElementById("tiles"));
-enableMouseScroll(document.getElementById("periods"));
+enableMouseScroll(document.getElementById("theme-chips"));
 
 document.getElementById("tabbar").addEventListener("click", (ev) => {
   const btn = ev.target.closest("button[data-view]");
@@ -723,6 +858,21 @@ document.getElementById("periods").addEventListener("click", (ev) => {
   render();
 });
 
+document.getElementById("show-all").addEventListener("click", () => {
+  state.period = "all";
+  state.selectedDay = null;
+  render();
+});
+
+document.getElementById("bars-mode").addEventListener("click", (ev) => {
+  const btn = ev.target.closest("button[data-mode]");
+  if (!btn) return;
+  state.barsMode = btn.dataset.mode;
+  render();
+});
+
+document.getElementById("send-favs").addEventListener("click", shareFavs);
+
 document.getElementById("search").addEventListener("input", (ev) => {
   state.search = ev.target.value.trim().toLowerCase();
   render();
@@ -733,14 +883,14 @@ for (const [buttonId, panelId] of PANELS) {
     setPanel(buttonId, panelId, document.getElementById(panelId).hidden));
 }
 
-document.getElementById("reset-filters").addEventListener("click", () => {
+function resetFilters() {
   state.orgs.clear();
   state.themes.clear();
   state.bar = null;
   state.search = "";
   document.getElementById("search").value = "";
-  render();
-});
+}
+document.getElementById("reset-filters").addEventListener("click", () => { resetFilters(); render(); });
 
 function shiftMonth(delta) {
   const m = state.viewMonth;
@@ -757,7 +907,9 @@ async function load() {
     if (!response.ok) throw new Error(response.status);
     state.data = await response.json();
   } catch (err) {
-    document.getElementById("date-line").textContent = "Не удалось загрузить расписание. Попробуйте открыть ещё раз.";
+    document.getElementById("headline").textContent = "Не удалось загрузить расписание";
+    document.getElementById("date-line").textContent = "Закройте приложение и откройте ещё раз.";
+    document.getElementById("show-all").hidden = true;
     return;
   }
   const today = parseDate(state.data.today);
