@@ -7,40 +7,15 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="app/app.css?v=9">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app/app.css?v=10">
 </head>
 <body>
-  <!-- Рисунки шапок: силуэт города, лапка, сердечко -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="skyline" viewBox="0 0 390 110">
-      <path d="M0 110V84h16V66h20v18h10V52h22v32h12V70h18v40z"/>
-      <path d="M104 110c14-12 28-36 37-66 9 30 24 54 42 66z"/>
-      <path d="M194 110V74h18V58h16v52z"/>
-      <path d="M262 110l7-58h6l7 58z"/>
-      <path d="M254 34c2 12 9 18 18 20 9-2 16-8 18-20-4 6-10 9-18 9s-14-3-18-9z"/>
-      <circle cx="272" cy="28" r="12"/>
-      <path d="M300 110V62l12-12 12 12v48zM332 110V78h16V44h18v34h24v32z"/>
-    </symbol>
-    <symbol id="paw" viewBox="0 0 24 24">
-      <ellipse cx="5" cy="11" rx="2.2" ry="3"/><ellipse cx="9.5" cy="6" rx="2.2" ry="3.1"/>
-      <ellipse cx="14.5" cy="6" rx="2.2" ry="3.1"/><ellipse cx="19" cy="11" rx="2.2" ry="3"/>
-      <path d="M12 11c3 0 6 4 6 7 0 2-1.5 3-3 3-1.2 0-2-.6-3-.6s-1.8.6-3 .6c-1.5 0-3-1-3-3 0-3 3-7 6-7z"/>
-    </symbol>
-    <symbol id="doodle-heart" viewBox="0 0 24 24">
-      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-    </symbol>
-  </svg>
-
   <!-- Расписание -->
   <section class="view" id="view-afisha">
-    <header class="hero">
-      <svg class="skyline" aria-hidden="true"><use href="#skyline"/></svg>
-      <svg class="paw p1" aria-hidden="true"><use href="#paw"/></svg>
-      <svg class="paw p2" aria-hidden="true"><use href="#paw"/></svg>
-      <svg class="doodle" aria-hidden="true"><use href="#doodle-heart"/></svg>
-      <div class="cat-window"><img src="app/cat-home.webp?v=9" alt="" width="494" height="558"></div>
-      <h1>Квизы<br>Астана</h1>
+    <header class="hero home">
+      <div class="scene"><div class="deco"></div><div class="ink"></div></div>
+      <h1 class="hidden-text">Квизы Астана</h1>
       <button class="round-btn" id="scheme-btn" type="button" aria-label="Тема оформления"></button>
     </header>
 
@@ -96,6 +71,7 @@
       </div>
       <main id="list" aria-live="polite"></main>
     </div>
+    <div class="scene over home"><img src="app/art/cat-home.webp?v=10" alt="" width="684" height="645"></div>
   </section>
 
   <!-- Темы -->
@@ -135,12 +111,9 @@
 
   <!-- Избранное -->
   <section class="view" id="view-fav" hidden>
-    <header class="hero">
-      <svg class="paw p1" aria-hidden="true"><use href="#paw"/></svg>
-      <svg class="paw p2" aria-hidden="true"><use href="#paw"/></svg>
-      <svg class="doodle" aria-hidden="true"><use href="#doodle-heart"/></svg>
-      <img class="cat-sit" src="app/cat-fav.webp?v=9" alt="" width="490" height="508">
-      <h1>Избранные<br>игры</h1>
+    <header class="hero favs">
+      <div class="scene"><div class="deco"></div><div class="ink"></div></div>
+      <h1 class="hidden-text">Избранные игры</h1>
     </header>
     <div class="sheet">
       <div id="fav-team" hidden>
@@ -153,6 +126,7 @@
       </div>
       <div id="fav-list"></div>
     </div>
+    <div class="scene over favs"><img src="app/art/cat-fav.webp?v=10" alt="" width="737" height="553"></div>
     <div class="send-bar" id="send-bar" hidden>
       <button class="primary-btn" id="send-favs" type="button"></button>
     </div>
@@ -183,6 +157,6 @@
     </button>
   </nav>
 
-  <script src="app/app.js?v=9"></script>
+  <script src="app/app.js?v=10"></script>
 </body>
 </html>

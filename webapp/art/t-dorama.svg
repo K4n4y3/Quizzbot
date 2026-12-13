@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><defs>
+<linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a7be0"/><stop offset="1" stop-color="#5b3aa8"/></linearGradient>
+<linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d4362"/><stop offset="1" stop-color="#2a2240"/></linearGradient>
+<radialGradient id="y" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffe7b0"/><stop offset=".6" stop-color="#fbc36a"/><stop offset="1" stop-color="#ee9f45"/></radialGradient>
+<radialGradient id="b" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#e4f8ff"/><stop offset="1" stop-color="#8fd0ea"/></radialGradient>
+<radialGradient id="k" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#ffe0ec"/><stop offset="1" stop-color="#ee8fb4"/></radialGradient>
+<linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a7a"/><stop offset="1" stop-color="#c92f45"/></linearGradient>
+</defs><path d="M54 12L80 40L110 8" fill="none" stroke="#2f2057" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="54" cy="12" r="6" fill="url(#y)" stroke="#2f2057" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="110" cy="10" r="6" fill="url(#y)" stroke="#2f2057" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M42 134L34 150M118 134L126 150" stroke="#2f2057" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="12" y="38" width="136" height="100" rx="20" fill="url(#p)" stroke="#2f2057" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="25" y="51" width="86" height="74" rx="13" fill="url(#b)" stroke="#2f2057" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M68 108C50 97 46 87 50 79C54 71 64 72 68 80C72 72 82 71 86 79C90 87 86 97 68 108Z" fill="url(#r)" stroke="#2f2057" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M34 72C35 64 39 60 46 59" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<circle cx="130" cy="68" r="7" fill="url(#y)" stroke="#2f2057" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="130" cy="90" r="7" fill="url(#y)" stroke="#2f2057" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M124 108H136M124 117H136" stroke="#2f2057" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>

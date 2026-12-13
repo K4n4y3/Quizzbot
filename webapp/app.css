@@ -1,11 +1,12 @@
 /* Сиреневый дизайн: шапка с рукописной надписью и силуэтом Астаны, под ней —
    светлый лист с расписанием. Тёмная палитра — data-theme="dark". */
 :root {
-  --bg: #f6f1fb;
-  --hero: #e2d5f5;
-  --hero-ink: #3a2560;
-  --window: #f3ecfc;
-  --doodle: #a487d6;
+  --bg: #f9f1f7;
+  --hero: #f4e7ee;
+  --hero-2: #dccde8;
+  --hero-ink: #2f2057;
+  --fav-ink: #57418c;
+  --doodle: #8d74bd;
   --card: #ffffff;
   --text: #221a38;
   --muted: #6c6284;
@@ -19,10 +20,11 @@
 }
 :root[data-theme="dark"] {
   --bg: #17131f;
-  --hero: #2b2140;
+  --hero: #241b36;
+  --hero-2: #3b2d59;
   --hero-ink: #e9defc;
-  --window: #4a3a6b;
-  --doodle: #6d55a0;
+  --fav-ink: #d3bff8;
+  --doodle: #8468c0;
   --card: #221c2e;
   --text: #f2edfa;
   --muted: #aea3c4;
@@ -55,30 +57,32 @@ h1, h2, h3, p { margin: 0; }
 .top { padding: 20px 4px 12px; }
 .top h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
 
-/* Шапка */
-.hero { position: relative; height: 200px; overflow: hidden; background: var(--hero); }
-.hero h1 {
-  position: absolute; left: 186px; top: 70px; color: var(--hero-ink);
-  font: 700 min(50px, 13.2vw)/.86 Caveat, "Segoe Print", cursive; transform: rotate(-5deg); transform-origin: left center;
-}
-.hero .skyline { position: absolute; right: -6px; bottom: 0; width: 340px; height: 96px; fill: var(--doodle); opacity: .28; }
-.hero .paw { position: absolute; width: 20px; height: 20px; fill: var(--doodle); opacity: .65; }
-.hero .p1 { left: 202px; top: 22px; transform: rotate(-18deg); }
-.hero .p2 { left: 236px; top: 34px; transform: rotate(14deg); width: 16px; height: 16px; }
-.hero .doodle { position: absolute; left: 272px; top: 22px; width: 24px; height: 24px; color: var(--doodle); transform: rotate(12deg); }
-.hero .round-btn { position: absolute; right: 16px; top: 16px; }
-/* Котёнок выглядывает из окошка: арка прячет срезанный снимком верх. */
-.cat-window {
-  position: absolute; left: 18px; bottom: 22px; width: 152px; height: 164px; overflow: hidden;
-  border-radius: 76px 76px 0 0; background: var(--window);
-}
-.cat-window img { position: absolute; left: 3px; bottom: -3px; width: 154px; height: auto; }
-/* На «Избранном» котёнок сидит целиком, под ним мягкая тень. */
-.cat-sit { position: absolute; left: 12px; bottom: 26px; width: 158px; height: auto; filter: drop-shadow(0 5px 5px rgba(58, 37, 96, .28)); }
-#view-fav .hero h1 { left: 178px; top: 56px; font-size: min(42px, 11vw); }
-#view-fav .p1 { left: 226px; top: 138px; }
-#view-fav .p2 { left: 258px; top: 148px; }
-#view-fav .doodle { left: 306px; top: 124px; }
+/* Шапка. Сцена шапки повторяет макет: все слои заданы в долях её размера, поэтому
+   на любом телефоне лапки котёнка лежат ровно на крае листа. */
+.view { position: relative; }
+.hero { --w: min(100vw, 460px); position: relative; overflow: hidden; background:
+  radial-gradient(60% 70% at 62% 78%, color-mix(in srgb, var(--hero-2) 75%, transparent), transparent),
+  radial-gradient(45% 60% at 4% 100%, var(--hero-2), transparent),
+  linear-gradient(var(--hero) 15%, color-mix(in srgb, var(--hero-2) 70%, var(--hero))); }
+.hero.home { height: calc(var(--w) * 219 / 424 + 21px); }
+.hero.favs { height: calc(var(--w) * 186 / 426 + 21px); }
+.scene { position: absolute; top: 0; left: 50%; width: min(100vw, 460px); transform: translateX(-50%); }
+.home .scene, .scene.home { aspect-ratio: 424 / 219; }
+.favs .scene, .scene.favs { aspect-ratio: 426 / 186; }
+.scene.over { z-index: 2; pointer-events: none; }
+.scene img { position: absolute; height: auto; }
+.scene.home img { left: 4.17%; top: 3.65%; width: 53.77%; }
+.scene.favs img { left: 5.56%; top: 2.31%; width: 57.65%; }
+.ink, .deco { position: absolute; inset: 0; -webkit-mask: var(--mask) 0 0 / 100% 100% no-repeat; mask: var(--mask) 0 0 / 100% 100% no-repeat; }
+.ink { background: var(--hero-ink); }
+.deco { background: var(--doodle); }
+.favs .ink { background: var(--fav-ink); }
+.home .ink { --mask: url("art/ink-home.webp?v=10"); }
+.home .deco { --mask: url("art/deco-home.webp?v=10"); }
+.favs .ink { --mask: url("art/ink-fav.webp?v=10"); }
+.favs .deco { --mask: url("art/deco-fav.webp?v=10"); }
+.hidden-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hero .round-btn { position: absolute; right: 12px; top: 12px; }
 .sheet {
   position: relative; margin-top: -22px; padding: 16px 16px 0;
   background: var(--bg); border-radius: 26px 26px 0 0;
@@ -275,22 +279,25 @@ h1, h2, h3, p { margin: 0; }
 /* Темы */
 .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .tile {
-  position: relative; min-height: 128px; border: 0; border-radius: 22px; padding: 14px; text-align: left; overflow: hidden;
-  display: flex; flex-direction: column; justify-content: flex-end; background: var(--tint);
+  position: relative; min-height: 130px; border: 0; border-radius: 22px; padding: 12px 14px; text-align: left; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(135deg, var(--t1), var(--t2));
 }
-:root[data-theme="dark"] .tile { background: color-mix(in srgb, var(--tint) 14%, var(--card)); }
-.tile .art { position: absolute; right: 10px; top: 8px; font-size: 46px; line-height: 1.15; }
+:root[data-theme="dark"] .tile, :root[data-theme="dark"] .theme-head {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--t1) 12%, var(--card)), color-mix(in srgb, var(--t2) 22%, var(--card)));
+}
+.tile .art { position: absolute; right: 12px; top: 8px; width: 66px; height: 66px; object-fit: contain; filter: drop-shadow(0 4px 4px rgba(58, 37, 96, .2)); }
+.tile .sparks { position: absolute; right: 88px; top: 18px; width: 22px; height: 32px; color: #f9bb5a; }
+.tile > svg:last-child { position: absolute; right: 10px; bottom: 12px; color: var(--accent); }
 .tile .name { font-size: 16px; font-weight: 800; line-height: 1.2; }
 .tile .cnt { font-size: 13px; font-weight: 600; color: var(--muted); }
 :root:not([data-theme="dark"]) .tile .cnt { color: #5b5172; }
 .tile:active { transform: scale(.98); }
 
 .link-btn.back { display: flex; align-items: center; gap: 4px; margin-top: 10px; }
-.theme-head { position: relative; padding: 18px; border-radius: 24px; background: var(--tint); overflow: hidden; }
-:root[data-theme="dark"] .theme-head { background: color-mix(in srgb, var(--tint) 14%, var(--card)); }
+.theme-head { position: relative; padding: 18px; border-radius: 24px; background: linear-gradient(135deg, var(--t1), var(--t2)); overflow: hidden; }
 .theme-head h1 { max-width: 70%; font-size: 24px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
 .theme-head p { max-width: 70%; margin: 2px 0 12px; font-size: 14px; font-weight: 600; }
-.theme-head .art { position: absolute; right: 16px; top: 18px; font-size: 64px; line-height: 1.1; }
+.theme-head .art { position: absolute; right: 16px; top: 18px; width: 88px; height: 88px; object-fit: contain; filter: drop-shadow(0 5px 5px rgba(58, 37, 96, .2)); }
 .theme-head .tag { display: inline-block; background: var(--card); }
 
 /* Бары и карта */

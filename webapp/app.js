@@ -38,27 +38,28 @@ const ICONS = {
   next: "M9 5l7 7-7 7",
   back: "M15 5l-7 7 7 7",
   copy: "M9 9h11v11H9zM5 15H4V4h11v1",
+  sparks: "M14 2L5 8M18 13H6M14 23L6 18",
 };
-// Темы: полное имя, короткое имя, фон плитки, рисунок, цвет точки в
-// календаре, пояснение. Порядок — порядок тегов в карточке игры, от самой
-// конкретной темы к общей.
+// Темы: полное имя, короткое имя, рисунок (webapp/art), два цвета фона
+// плитки, цвет точки в календаре, пояснение. Порядок — порядок тегов в
+// карточке игры, от самой конкретной темы к общей.
 const THEME_INFO = [
-  ["Аниме", "Аниме", "#fbe3ee", "🌸", "#ec4899", "Тайтлы и персонажи"],
-  ["Дорамы", "Дорамы", "#fde4e4", "📺", "#f43f5e", "Азиатские сериалы"],
-  ["Детективы", "Детективы", "#fdebd9", "🔍", "#b45309", "Расследования и улики"],
-  ["Мемы", "Мемы", "#fdf3cf", "😂", "#eab308", "Шутки из интернета"],
-  ["Футбол", "Футбол", "#e0f2e3", "⚽", "#22a34a", "Матчи и игроки"],
-  ["18+", "18+", "#fbdfe3", "🌶️", "#dc2626", "Только для взрослых"],
-  ["Видеоигры", "Видеоигры", "#e0e9fb", "🎮", "#3b82f6", "От ретро до новинок"],
-  ["Музыка", "Музыка", "#e8dffa", "🎵", "#8b5cf6", "Мелодии, караоке, хиты"],
-  ["Кино, музыка, сериалы, мультфильмы", "Кино и сериалы", "#f6e2f3", "🎬", "#f97316", "Фильмы, сериалы, мультфильмы"],
-  ["Классика / обо всём", "Классика", "#dff1ee", "🧠", "#14b8a6", "Вопросы обо всём"],
-  ["Прочее", "Разное", "#ece8f3", "😎", "#94a3b8", "Всё, что не вошло в другие темы"],
+  ["Аниме", "Аниме", "anime.svg", "#fbeaf0", "#f5dbe8", "#ec4899", "Тайтлы и персонажи"],
+  ["Дорамы", "Дорамы", "dorama.svg", "#f8e9ea", "#efd9e6", "#f43f5e", "Азиатские сериалы"],
+  ["Детективы", "Детективы", "detective.webp", "#fbeee7", "#f9e1d2", "#b45309", "Расследования и улики"],
+  ["Мемы", "Мемы", "memes.svg", "#fdf3e2", "#f9e6cf", "#eab308", "Шутки из интернета"],
+  ["Футбол", "Футбол", "football.webp", "#f6e8e6", "#f4dbe5", "#22a34a", "Матчи и игроки"],
+  ["18+", "18+", "adult.svg", "#fbe9e6", "#f6d8d6", "#dc2626", "Только для взрослых"],
+  ["Видеоигры", "Видеоигры", "games.webp", "#f6e5e5", "#e3d8ed", "#3b82f6", "От ретро до новинок"],
+  ["Музыка", "Музыка", "music.webp", "#f4e7eb", "#e1d3ea", "#8b5cf6", "Мелодии, караоке, хиты"],
+  ["Кино, музыка, сериалы, мультфильмы", "Кино и сериалы", "movies.webp", "#f5ebef", "#e7d8eb", "#f97316", "Фильмы, сериалы, мультфильмы"],
+  ["Классика / обо всём", "Классика", "classic.svg", "#f1ecf8", "#dcdcf3", "#14b8a6", "Вопросы обо всём"],
+  ["Прочее", "Разные темы", "other.webp", "#f6ebeb", "#f0e1ea", "#94a3b8", "Всё, что не вошло в другие темы"],
 ];
-const THEMES = new Map(THEME_INFO.map(([name, short, tint, art, color, about], i) =>
-  [name, { name, short, tint, art, color, about, order: i }]));
-const themeInfo = (name) => THEMES.get(name) ||
-  { name, short: name, tint: "#ece8f3", art: "❓", color: "#94a3b8", about: "", order: 99 };
+const THEMES = new Map(THEME_INFO.map(([name, short, art, t1, t2, color, about], i) =>
+  [name, { name, short, art, tint: `--t1:${t1};--t2:${t2}`, color, about, order: i }]));
+const themeInfo = (name) => THEMES.get(name) || { ...THEMES.get("Прочее"), name, short: name, about: "", order: 99 };
+const themeArt = (info) => el("img", { class: "art", src: `app/art/t-${info.art}?v=10`, alt: "" });
 
 const state = {
   data: null,
@@ -741,8 +742,8 @@ function renderThemes() {
     const games = state.data.events.filter((e) => e.themes.includes(state.openTheme));
     page.replaceChildren(
       el("button", { class: "link-btn back", type: "button", onclick: () => openTheme(null) }, icon("back", 18), "Все темы"),
-      el("header", { class: "theme-head", style: `--tint:${info.tint}` },
-        el("span", { class: "art", "aria-hidden": "true" }, info.art),
+      el("header", { class: "theme-head", style: info.tint },
+        themeArt(info),
         el("h1", {}, info.short),
         el("p", {}, info.about),
         el("span", { class: "tag" }, `Впереди ${gamesWord(games.length)}`)),
@@ -754,10 +755,13 @@ function renderThemes() {
   const items = [...counts].sort((a, b) => (a[0] === "Прочее") - (b[0] === "Прочее") || b[1] - a[1]);
   document.getElementById("theme-grid").replaceChildren(...items.map(([name, n]) => {
     const info = themeInfo(name);
-    return el("button", { class: "tile", type: "button", style: `--tint:${info.tint}`, onclick: () => openTheme(name) },
-      el("span", { class: "art", "aria-hidden": "true" }, info.art),
+    const sparks = icon("sparks", 24);
+    sparks.classList.add("sparks");
+    return el("button", { class: "tile", type: "button", style: info.tint, onclick: () => openTheme(name) },
+      themeArt(info), sparks,
       el("span", { class: "name" }, info.short),
-      el("span", { class: "cnt" }, gamesWord(n)));
+      el("span", { class: "cnt" }, gamesWord(n)),
+      icon("next", 18));
   }));
 }
 
