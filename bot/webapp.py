@@ -83,6 +83,8 @@ def setup_webapp(app: web.Application, repo: EventRepository, bot: Bot | None = 
         # старыми; no-cache — каждый раз сверять по ETag (ответ 304 дешёвый).
         if request.path.startswith("/app/"):
             response.headers["Cache-Control"] = "no-cache"
+        if request.path.endswith(".webp"):  # на сервере этого типа нет в таблице
+            response.content_type = "image/webp"
 
     app.on_response_prepare.append(revalidate_static)
     app.router.add_get("/app", page)
