@@ -29,11 +29,13 @@ def _format_day_header(d: date) -> str:
 
 
 def _format_event(e: DisplayEvent) -> str:
-    """<b>Организатор время</b> — Тема | <i>бар, адрес</i>
+    """• <b>Организатор время</b> — Тема | <i>бар, адрес</i>
 
     Ссылок в списке нет намеренно: Telegram красит их в синий, а запись
-    на игру есть в Mini App."""
-    return f"<b>{escape(e.source)} {e.time_text}</b> — {escape(e.title)} | <i>{escape(e.place_text)}</i>"
+    на игру есть в Mini App. По той же причине после # стоит невидимый
+    символ: иначе "#ОБОВСЁМ" станет синим хештегом."""
+    title = escape(e.title.replace("#", "#\u2060"))
+    return f"• <b>{escape(e.source)} {e.time_text}</b> — {title} | <i>{escape(e.place_text)}</i>"
 
 
 _TAG = re.compile(r"<[^>]+>")

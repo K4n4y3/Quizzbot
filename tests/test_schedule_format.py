@@ -17,11 +17,11 @@ def run() -> None:
     ]
     assert _format_events_by_day(events) == (
         "🗓 <b>14 декабря, ПОНЕДЕЛЬНИК</b>\n"
-        "<b>Shaker Quiz 20:00</b> — #ОБОВСЁМ | <i>Chili Grill</i>\n"
-        "<b>Day off 20:00</b> — Кино &amp; музыка | <i>Взлетный</i>\n"
+        "• <b>Shaker Quiz 20:00</b> — #\u2060ОБОВСЁМ | <i>Chili Grill</i>\n"
+        "• <b>Day off 20:00</b> — Кино &amp; музыка | <i>Взлетный</i>\n"
         "\n"
         "🗓 <b>15 декабря, ВТОРНИК</b>\n"
-        "<b>Beast Quiz 19:00</b> — Дорамы | <i>Mr. Baki</i>"
+        "• <b>Beast Quiz 19:00</b> — Дорамы | <i>Mr. Baki</i>"
     )
     assert _WEEK_DAYS == 7
     print("ok")
