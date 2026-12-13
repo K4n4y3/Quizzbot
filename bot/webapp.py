@@ -5,8 +5,10 @@ Telegram Mini App «Афиша»: страница (webapp/) и данные д�
   GET /app/<файл>   — её скрипт и стили
   GET /api/events   — игры на ближайшие недели одним списком; фильтрует и
                       группирует уже страница, игр немного (пара сотен)
+  POST /api/team-poll — прислать пользователю опрос для команды (team_poll.py)
 
 Расписание публичное, поэтому данные отдаются без проверки пользователя.
+Опрос — только по подписи Telegram.
 
 Локально, для проверки в обычном браузере:
     python -m bot.webapp      ->  http://localhost:8080/app
@@ -17,8 +19,10 @@ from __future__ import annotations
 from datetime import timedelta
 from pathlib import Path
 
+from aiogram import Bot
 from aiohttp import web
 
+from bot.team_poll import make_team_poll_handler, team_poll_option
 from storage.repository import EventRepository
 from utils.clock import today_astana
 from utils.merge import merge_mirrors
@@ -57,6 +61,7 @@ async def events_payload(repo: EventRepository) -> dict:
             "bar_address": bar.address,
             "bar_lat": bar.lat,
             "bar_lon": bar.lon,
+            "poll_option": team_poll_option(e),
         }
         for e in displayed
         for bar in (bar_of(e),)
@@ -64,7 +69,7 @@ async def events_payload(repo: EventRepository) -> dict:
     return {"today": today.isoformat(), "themes": ALL_THEMES, "events": events}
 
 
-def setup_webapp(app: web.Application, repo: EventRepository) -> None:
+def setup_webapp(app: web.Application, repo: EventRepository, bot: Bot | None = None) -> None:
     async def page(_: web.Request) -> web.FileResponse:
         return web.FileResponse(WEBAPP_DIR / "index.html", headers={"Cache-Control": "no-cache"})
 
@@ -82,6 +87,11 @@ def setup_webapp(app: web.Application, repo: EventRepository) -> None:
     app.on_response_prepare.append(revalidate_static)
     app.router.add_get("/app", page)
     app.router.add_get("/api/events", events)
+    if bot is not None:  # локальный просмотр страницы работает без бота
+        async def load_options() -> list[str]:
+            return [e["poll_option"] for e in (await events_payload(repo))["events"]]
+
+        app.router.add_post("/api/team-poll", make_team_poll_handler(bot, load_options))
     app.router.add_static("/app/", WEBAPP_DIR, append_version=True)
 
 

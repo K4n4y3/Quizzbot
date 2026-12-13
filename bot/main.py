@@ -67,7 +67,7 @@ async def _run_webhook(bot: Bot, dp: Dispatcher, config: Config, repo: EventRepo
     app = web.Application()
     app.router.add_get("/", health)
     app.router.add_route("*", "/cron/daily-poll", daily_poll)
-    setup_webapp(app, repo)
+    setup_webapp(app, repo, bot)
     SimpleRequestHandler(dispatcher=dp, bot=bot, secret_token=secret).register(app, path=WEBHOOK_PATH)
     setup_application(app, dp, bot=bot)
 
@@ -103,8 +103,7 @@ async def main() -> None:
         token=config.bot_token,
         default=DefaultBotProperties(
             parse_mode=ParseMode.HTML,
-            # В списках игр названия — ссылки на запись; карточка-превью первой
-            # ссылки только загромождала бы сообщение.
+            # Карточка-превью ссылки только загромождала бы сообщения бота.
             link_preview_is_disabled=True,
         ),
     )

@@ -4,6 +4,7 @@
   --bg: #f6f1fb;
   --hero: #e2d5f5;
   --hero-ink: #3a2560;
+  --window: #f3ecfc;
   --doodle: #a487d6;
   --card: #ffffff;
   --text: #221a38;
@@ -20,6 +21,7 @@
   --bg: #17131f;
   --hero: #2b2140;
   --hero-ink: #e9defc;
+  --window: #4a3a6b;
   --doodle: #6d55a0;
   --card: #221c2e;
   --text: #f2edfa;
@@ -54,28 +56,38 @@ h1, h2, h3, p { margin: 0; }
 .top h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
 
 /* Шапка */
-.hero { position: relative; height: 176px; overflow: hidden; background: var(--hero); }
+.hero { position: relative; height: 200px; overflow: hidden; background: var(--hero); }
 .hero h1 {
-  position: absolute; left: 26px; top: 24px; color: var(--hero-ink);
-  font: 700 50px/.86 Caveat, "Segoe Print", cursive; transform: rotate(-5deg); transform-origin: left center;
+  position: absolute; left: 186px; top: 70px; color: var(--hero-ink);
+  font: 700 min(50px, 13.2vw)/.86 Caveat, "Segoe Print", cursive; transform: rotate(-5deg); transform-origin: left center;
 }
-.hero .skyline { position: absolute; right: -6px; bottom: 0; width: 340px; height: 96px; fill: var(--doodle); opacity: .4; }
-.hero .paw { position: absolute; width: 22px; height: 22px; fill: var(--doodle); opacity: .65; }
-.hero .p1 { left: 222px; top: 26px; transform: rotate(-18deg); }
-.hero .p2 { left: 256px; top: 50px; transform: rotate(14deg); width: 18px; height: 18px; }
-.hero .doodle { position: absolute; left: 190px; top: 62px; width: 26px; height: 26px; color: var(--doodle); transform: rotate(12deg); }
-/* «Избранные» длиннее, чем «Квизы», — рисунки правее. */
-#view-fav .p1 { left: 278px; }
-#view-fav .p2 { left: 312px; }
-#view-fav .doodle { left: 240px; top: 84px; }
+.hero .skyline { position: absolute; right: -6px; bottom: 0; width: 340px; height: 96px; fill: var(--doodle); opacity: .28; }
+.hero .paw { position: absolute; width: 20px; height: 20px; fill: var(--doodle); opacity: .65; }
+.hero .p1 { left: 202px; top: 22px; transform: rotate(-18deg); }
+.hero .p2 { left: 236px; top: 34px; transform: rotate(14deg); width: 16px; height: 16px; }
+.hero .doodle { position: absolute; left: 272px; top: 22px; width: 24px; height: 24px; color: var(--doodle); transform: rotate(12deg); }
 .hero .round-btn { position: absolute; right: 16px; top: 16px; }
+/* Котёнок выглядывает из окошка: арка прячет срезанный снимком верх. */
+.cat-window {
+  position: absolute; left: 18px; bottom: 22px; width: 152px; height: 164px; overflow: hidden;
+  border-radius: 76px 76px 0 0; background: var(--window);
+}
+.cat-window img { position: absolute; left: 3px; bottom: -3px; width: 154px; height: auto; }
+/* На «Избранном» котёнок сидит целиком, под ним мягкая тень. */
+.cat-sit { position: absolute; left: 12px; bottom: 26px; width: 158px; height: auto; filter: drop-shadow(0 5px 5px rgba(58, 37, 96, .28)); }
+#view-fav .hero h1 { left: 178px; top: 56px; font-size: min(42px, 11vw); }
+#view-fav .p1 { left: 226px; top: 138px; }
+#view-fav .p2 { left: 258px; top: 148px; }
+#view-fav .doodle { left: 306px; top: 124px; }
 .sheet {
   position: relative; margin-top: -22px; padding: 16px 16px 0;
   background: var(--bg); border-radius: 26px 26px 0 0;
 }
 
-/* Периоды */
-.periods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+/* Периоды, неделя */
+.period-row { display: flex; gap: 8px; }
+.period-row .periods { flex: 1; }
+.periods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .periods.two { grid-template-columns: 1fr 1fr; }
 .periods button {
   height: 44px; border: 0; border-radius: 22px; background: var(--accent-soft);
@@ -84,6 +96,23 @@ h1, h2, h3, p { margin: 0; }
 .periods button.active, .primary-btn {
   background: linear-gradient(100deg, var(--accent), var(--accent-2)); color: var(--on-accent);
 }
+
+.month-btn {
+  flex: none; height: 44px; padding: 0 13px; border: 0; border-radius: 22px; background: var(--card); color: var(--accent);
+  box-shadow: var(--shadow); display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800;
+}
+.month-btn[aria-expanded="true"] { background: var(--accent); color: var(--on-accent); }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; }
+.week-day {
+  min-width: 0; border: 0; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); padding: 8px 0 6px;
+  display: flex; flex-direction: column; align-items: center;
+}
+.week-day .wd { font-size: 12px; font-weight: 600; color: var(--muted); }
+.week-day .n { font-size: 18px; font-weight: 800; line-height: 1.3; }
+.week-day .c { font-size: 11px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.week-day:disabled { opacity: .5; cursor: default; }
+.week-day.selected { background: var(--accent); color: var(--on-accent); }
+.week-day.selected .wd, .week-day.selected .c { color: inherit; }
 
 /* Поиск */
 .search-row { display: flex; gap: 8px; margin-top: 10px; }
@@ -117,6 +146,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
 .chip .cnt { color: var(--muted); margin-left: 5px; font-size: 12px; }
+.chip.tall { height: 44px; border-radius: 22px; }
 .chip.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .chip.active .cnt { color: inherit; }
 .link-btn { flex: none; min-height: 44px; border: 0; background: transparent; color: var(--accent); font-weight: 800; padding: 0 4px; }
@@ -137,14 +167,14 @@ h1, h2, h3, p { margin: 0; }
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 .day .n { font-weight: 700; }
-.day .c { font-size: 11px; color: var(--muted); min-height: 14px; }
+.day .dots { display: flex; gap: 3px; height: 6px; margin-top: 3px; }
+.day .dots i { width: 6px; height: 6px; border-radius: 50%; }
 .day.has { background: var(--accent-soft); }
 .day.past, .day.empty { opacity: .35; cursor: default; }
 .day.today .n { color: var(--accent); }
-.day.in-range { background: color-mix(in srgb, var(--accent) 26%, var(--card)); }
-.day.in-range .c, .day.in-range .n { color: var(--text); }
 .day.selected { background: var(--accent); }
-.day.selected .c, .day.selected .n { color: var(--on-accent); }
+.day.selected .n { color: var(--on-accent); }
+.day.selected .dots i { box-shadow: 0 0 0 1px var(--on-accent); }
 
 /* Список игр */
 .list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 4px 10px; }
@@ -182,7 +212,7 @@ h1, h2, h3, p { margin: 0; }
 .pick { flex: none; align-self: stretch; width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; margin-right: -12px; cursor: pointer; }
 .pick input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 
-/* Карточка игры */
+/* Листы снизу: игра, бар, отправка команде */
 .overlay {
   position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center;
   background: rgba(24, 14, 44, .5); animation: fade .15s ease-out;
@@ -198,7 +228,8 @@ h1, h2, h3, p { margin: 0; }
 .game-sheet .head { display: flex; align-items: center; gap: 6px; }
 .game-sheet .tags { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; }
 .tag { padding: 6px 12px; border-radius: 16px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700; }
-.game-sheet .org { margin-top: 12px; color: var(--muted); font-weight: 700; }
+.game-sheet > .org { margin-top: 12px; color: var(--muted); font-weight: 700; }
+.game-sheet .head h2 { flex: 1; margin: 0; }
 .game-sheet h2 { margin-top: 2px; font-size: 22px; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 0; }
 .fact { background: var(--card); border-radius: 16px; padding: 12px 14px; }
@@ -215,6 +246,30 @@ h1, h2, h3, p { margin: 0; }
 }
 .soft-btn { background: var(--accent-soft); color: var(--accent); }
 .primary-btn:disabled { opacity: .5; cursor: default; }
+.sheet-actions.row { flex-direction: row; }
+.sheet-actions.row .soft-btn { width: auto; white-space: nowrap; }
+.game-sheet .periods { margin-top: 14px; }
+.game-sheet .periods button:not(.active) { background: var(--card); }
+.switch-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin-top: 10px;
+  padding: 0 14px; border-radius: 16px; background: var(--card); font-weight: 700; cursor: pointer;
+}
+.switch-row input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.bubble {
+  margin-top: 10px; padding: 14px 16px; border-radius: 20px 20px 6px 20px; background: var(--accent-soft);
+  font-size: 14px; overflow-wrap: anywhere;
+}
+.bubble.text { white-space: pre-line; max-height: 40vh; overflow-y: auto; }
+.bubble strong { font-size: 15px; font-weight: 800; }
+.bubble ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.bubble li { position: relative; padding: 5px 0 5px 26px; }
+.bubble li::before {
+  content: ""; position: absolute; left: 0; top: 7px; width: 14px; height: 14px;
+  border: 2px solid var(--accent); border-radius: 5px;
+}
+.done { margin-top: 12px; padding: 18px 16px; border-radius: 20px; background: var(--card); }
+.done strong { font-size: 17px; font-weight: 800; }
+.done p { margin-top: 4px; color: var(--muted); }
 .sheet-note { font-size: 13px; color: var(--muted); text-align: center; }
 
 /* Темы */
@@ -230,9 +285,18 @@ h1, h2, h3, p { margin: 0; }
 :root:not([data-theme="dark"]) .tile .cnt { color: #5b5172; }
 .tile:active { transform: scale(.98); }
 
+.link-btn.back { display: flex; align-items: center; gap: 4px; margin-top: 10px; }
+.theme-head { position: relative; padding: 18px; border-radius: 24px; background: var(--tint); overflow: hidden; }
+:root[data-theme="dark"] .theme-head { background: color-mix(in srgb, var(--tint) 14%, var(--card)); }
+.theme-head h1 { max-width: 70%; font-size: 24px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
+.theme-head p { max-width: 70%; margin: 2px 0 12px; font-size: 14px; font-weight: 600; }
+.theme-head .art { position: absolute; right: 16px; top: 18px; font-size: 64px; line-height: 1.1; }
+.theme-head .tag { display: inline-block; background: var(--card); }
+
 /* Бары и карта */
+#view-bars .search-row { margin: 0 0 10px; }
 .map {
-  height: 340px; margin-top: 12px; border-radius: var(--radius); overflow: hidden;
+  height: max(340px, calc(100vh - 340px)); margin-top: 12px; border-radius: var(--radius); overflow: hidden;
   background: var(--card); box-shadow: var(--shadow); position: relative; z-index: 0;
 }
 /* Тёмная карта из светлых плиток: инверсия с поворотом оттенка сохраняет
@@ -247,13 +311,15 @@ h1, h2, h3, p { margin: 0; }
 }
 .pin span { transform: rotate(45deg); color: #ffffff; font: 800 12px Manrope, system-ui, sans-serif; }
 .pin.active { background: #c0266b; }
-.bar-card {
-  display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 12px 12px 16px;
-  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+/* Подпись бара под меткой; видна, когда карту приблизили. */
+.marker { position: relative; }
+.pin-name {
+  display: none; position: absolute; left: 50%; top: 42px; transform: translateX(-50%); padding: 2px 8px;
+  border-radius: 10px; background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+  font: 700 12px/1.4 Manrope, system-ui, sans-serif; white-space: nowrap;
 }
-.bar-card > div { flex: 1; min-width: 0; }
-.bar-card h2 { font-size: 17px; font-weight: 800; }
-.bar-card .addr, .bar-item .addr, .bar-item .next { font-size: 13px; color: var(--muted); }
+.map.near .pin-name { display: block; }
+.bar-item .addr, .bar-item .next { font-size: 13px; color: var(--muted); }
 .mini-btn {
   flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px;
   background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 14px;
@@ -267,17 +333,13 @@ h1, h2, h3, p { margin: 0; }
 .bar-item .next b { color: var(--text); }
 .bar-item svg { flex: none; color: var(--accent); }
 
-.bar-filter { margin-top: 10px; }
-.bar-filter button {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
-  border: 0; border-radius: 22px; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 14px;
-}
-
 /* Избранное */
 .message {
   width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 16px;
   background: var(--card); color: var(--text); font: inherit; font-size: 16px; margin-bottom: 8px;
 }
+.pick-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#fav-list > .day-head:first-child { margin-top: 4px; }
 .send-bar {
   position: fixed; left: 0; right: 0; bottom: calc(65px + env(safe-area-inset-bottom)); z-index: 9;
   padding: 10px 16px; background: var(--bg);
@@ -294,9 +356,11 @@ h1, h2, h3, p { margin: 0; }
   padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
 }
 .tabbar button {
+  position: relative;
   border: 0; background: transparent; color: var(--muted); min-height: 52px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   font-size: 11px; font-weight: 700;
 }
 .tabbar button.active { color: var(--accent); }
+.tabbar .badge { top: 2px; right: calc(50% - 24px); }
 .tabbar button.active svg { fill: color-mix(in srgb, var(--accent) 25%, transparent); }
