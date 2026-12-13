@@ -20,6 +20,7 @@ from utils.themes import ALL_THEMES, themes_of
 router = Router()
 
 _THEME_DAYS = 14
+_WEEK_DAYS = 7  # вместе с сегодняшним: с ПН по ВС, с ВТ по ПН и т.д.
 _MAX_MESSAGE_LEN = 4000  # у Telegram лимит 4096, оставляем запас
 
 
@@ -27,17 +28,12 @@ def _format_day_header(d: date) -> str:
     return f"🗓 <b>{d.day} {MONTHS_GENITIVE_RU[d.month - 1]}, {WEEKDAYS_RU[d.weekday()].upper()}</b>"
 
 
-def _format_title(e: DisplayEvent) -> str:
-    """Название игры; если у неё есть страница записи — ссылкой на неё."""
-    title = escape(e.title)
-    if e.url and e.url.startswith(("https://", "http://")):
-        return f'<a href="{escape(e.url, quote=True)}">{title}</a>'
-    return title
-
-
 def _format_event(e: DisplayEvent) -> str:
-    """<b>Организатор время</b> — Тема (ссылка на запись) | <i>бар, адрес</i>"""
-    return f"<b>{escape(e.source)} {e.time_text}</b> — {_format_title(e)} | <i>{escape(e.place_text)}</i>"
+    """<b>Организатор время</b> — Тема | <i>бар, адрес</i>
+
+    Ссылок в списке нет намеренно: Telegram красит их в синий, а запись
+    на игру есть в Mini App."""
+    return f"<b>{escape(e.source)} {e.time_text}</b> — {escape(e.title)} | <i>{escape(e.place_text)}</i>"
 
 
 _TAG = re.compile(r"<[^>]+>")
@@ -49,12 +45,12 @@ def _visible_len(html: str) -> int:
 
 
 def _format_events_by_day(events: list[DisplayEvent]) -> str:
-    """Группирует события по дате: заголовок дня, под ним — квизы этого дня
-    с пустой строкой между каждым, чтобы список не сливался в сплошной текст."""
+    """Группирует события по дате: заголовок дня, сразу под ним — квизы этого
+    дня строка за строкой. Пустая строка — только между днями."""
     blocks = []
     for day, day_events in groupby(events, key=lambda e: e.event_date):
-        body = "\n\n".join(_format_event(e) for e in day_events)
-        blocks.append(f"{_format_day_header(day)}\n\n{body}")
+        body = "\n".join(_format_event(e) for e in day_events)
+        blocks.append(f"{_format_day_header(day)}\n{body}")
     return "\n\n".join(blocks)
 
 
@@ -118,8 +114,7 @@ def register_schedule_handlers(
         if not events:
             await message.answer("На сегодня квизов не нашлось.")
             return
-        text = "\n\n".join(_format_event(e) for e in events)
-        await _answer_chunked(message, f"{_format_day_header(today)}\n\n{text}")
+        await _answer_chunked(message, _format_events_by_day(events))
 
     @router_.message(Command("week"))
     async def cmd_week(message: Message) -> None:
@@ -127,7 +122,7 @@ def register_schedule_handlers(
 
         today = today_astana()
         events = merge_mirrors(
-            await repo.get_upcoming(from_date=today, to_date=today + timedelta(days=7))
+            await repo.get_upcoming(from_date=today, to_date=today + timedelta(days=_WEEK_DAYS - 1))
         )
         if not events:
             await message.answer("На ближайшую неделю квизов не нашлось.")

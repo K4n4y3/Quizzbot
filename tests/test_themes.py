@@ -77,6 +77,10 @@ def run() -> None:
     # Тема организатора по-прежнему добавляется.
     assert themes_of("Сезон 4, игра №3", "Blackbox") == {CLASSIC}
     assert themes_of("Наглядный урок", "Detequiz") == {"Детективы"}
+    # "Music Quiz" у MozgoQuiz только на картинке, в названии — десятилетие.
+    assert themes_of("2020-е", "MozgoQuiz") == {MUSIC}
+    assert themes_of("Новогодняя классика", "MozgoQuiz") == {CLASSIC}
+    assert themes_of("2020-е", "Другой квиз") == {OTHER}
     if failed:
         raise AssertionError("\n".join(failed))
     print(f"ok: {len(CASES)} названий")

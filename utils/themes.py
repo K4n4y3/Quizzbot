@@ -43,6 +43,10 @@ _SOURCE_THEMES: dict[str, set[str]] = {
     "blackbox": {"Классика / обо всём"},
 }
 
+# MozgoQuiz пишет "Music Quiz" только на картинке афиши, а в названии
+# оставляет одно десятилетие: "2020-е". Такие игры — музыкальные.
+_MOZGO_DECADE = re.compile(r"\s*(\d{2}|\d{4})\s*-?\s*[ехx]\s*")
+
 OTHER = "Прочее"
 ALL_THEMES: list[str] = [*THEMES, OTHER]
 
@@ -69,5 +73,8 @@ def themes_of(title: str, source: str = "") -> set[str]:
         found -= {MUSIC, CLASSIC}
     if MUSIC in found:
         found.discard(CLASSIC)
-    found |= _SOURCE_THEMES.get("".join(source.lower().split()), set())
+    source_key = "".join(source.lower().split())
+    if source_key == "mozgoquiz" and _MOZGO_DECADE.fullmatch(text):
+        found.add(MUSIC)
+    found |= _SOURCE_THEMES.get(source_key, set())
     return found or {OTHER}
