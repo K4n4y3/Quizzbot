@@ -47,6 +47,24 @@ async def run() -> None:
     alerts = await step(True, [])
     assert len(alerts) == 1 and "вёрстка" in alerts[0], alerts
 
+    # Сайт не открылся — ждём дольше и пишем без технических подробностей.
+    await step(True, ["игра"])
+
+    async def silent() -> list[str]:
+        site.set(False, "TimeoutError: Page.goto: Timeout 30000ms exceeded.")
+        return await check_health(repo, [site], [[]])
+
+    for _ in range(3):
+        assert await silent() == []
+    alerts = await silent()
+    assert len(alerts) == 1 and "не отвечает" in alerts[0] and "goto" not in alerts[0], alerts
+
+    # Страница открылась, но карточек нет — обычный порог.
+    await step(True, ["игра"])
+    for expected in (0, 1):
+        site.set(False, "TimeoutError: Locator.wait_for: Timeout 15000ms exceeded.")
+        assert len(await check_health(repo, [site], [[]])) == expected
+
     print("Тесты оповещений прошли успешно.")
 
 
