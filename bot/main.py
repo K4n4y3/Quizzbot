@@ -28,6 +28,8 @@ logger = logging.getLogger(__name__)
 
 
 WEBHOOK_PATH = "/webhook"
+# Расписание в памяти, чтобы не будить базу на каждое нажатие (см. EventRepository).
+_SCHEDULE_CACHE_S = 10 * 60
 
 
 def _webhook_secret(config: Config) -> str:
@@ -84,7 +86,7 @@ async def main() -> None:
     engine = make_engine(config.database)
     await init_db(engine)
     session_factory = make_session_factory(engine)
-    repo = EventRepository(session_factory)
+    repo = EventRepository(session_factory, cache_ttl_s=_SCHEDULE_CACHE_S)
 
     # На ноутбуке бот парсит сайты сам, по нажатию кнопки (см. ParseCoordinator).
     # На хостинге браузера нет — расписание в базе обновляет GitHub Actions.

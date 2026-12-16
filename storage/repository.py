@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+import time
 from datetime import date
 
 from sqlalchemy import delete, select
@@ -19,8 +21,37 @@ def _insert(session: AsyncSession, table):
 
 
 class EventRepository:
-    def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
+    """
+    `cache_ttl_s` — сколько секунд держать предстоящие игры в памяти. Включает
+    бот: бесплатная база Neon после каждого запроса не спит ещё 5 минут, а
+    лимит — около 400 часов работы в месяц, так что ходить в неё на каждое
+    нажатие нельзя. Свои изменения (ручные квизы) видны сразу — запись
+    сбрасывает память; обход из GitHub Actions — когда истечёт срок.
+    """
+
+    def __init__(
+        self, session_factory: async_sessionmaker[AsyncSession], *, cache_ttl_s: float = 0
+    ) -> None:
         self._session_factory = session_factory
+        self._cache_ttl_s = cache_ttl_s
+        self._cache: tuple[float, list[EventRow]] | None = None  # (когда прочитано, игры)
+        self._cache_version = 0
+        self._cache_lock = asyncio.Lock()
+
+    def _drop_cache(self) -> None:
+        self._cache = None
+        self._cache_version += 1
+
+    async def _cached_upcoming(self) -> list[EventRow]:
+        """Все игры с сегодняшнего дня. Одновременные запросы ждут одного чтения."""
+        async with self._cache_lock:
+            if self._cache is None or time.monotonic() - self._cache[0] >= self._cache_ttl_s:
+                version, today = self._cache_version, today_astana()
+                rows = await self._select_upcoming(from_date=today)
+                if version != self._cache_version:  # пока читали, базу изменили
+                    return await self._select_upcoming(from_date=today)
+                self._cache = (time.monotonic(), rows)
+            return self._cache[1]
 
     async def save_many(self, events: list[QuizEvent]) -> int:
         """
@@ -57,6 +88,7 @@ class EventRepository:
             stmt = stmt.on_conflict_do_nothing(index_elements=["dedupe_hash"])
             result = await session.execute(stmt)
             await session.commit()
+            self._drop_cache()
             return result.rowcount or 0
 
     async def get_upcoming(
@@ -69,6 +101,20 @@ class EventRepository:
     ) -> list[EventRow]:
         from_date = from_date or today_astana()
 
+        if self._cache_ttl_s > 0 and from_date >= today_astana():
+            rows = await self._cached_upcoming()
+            return [
+                e
+                for e in rows
+                if e.event_date >= from_date
+                and (to_date is None or e.event_date <= to_date)
+                and (city is None or e.city == city)
+            ][:limit]
+        return await self._select_upcoming(from_date=from_date, to_date=to_date, city=city, limit=limit)
+
+    async def _select_upcoming(
+        self, *, from_date: date, to_date: date | None = None, city: str | None = None, limit: int = 1000
+    ) -> list[EventRow]:
         stmt = select(EventRow).where(EventRow.event_date >= from_date)
         if to_date is not None:
             stmt = stmt.where(EventRow.event_date <= to_date)
@@ -102,6 +148,7 @@ class EventRepository:
         async with self._session_factory() as session:
             result = await session.execute(stmt)
             await session.commit()
+            self._drop_cache()
             return bool(result.rowcount)
 
     async def delete_stale_for_source(
@@ -128,6 +175,7 @@ class EventRepository:
         async with self._session_factory() as session:
             result = await session.execute(stmt)
             await session.commit()
+            self._drop_cache()
             return result.rowcount or 0
 
     async def delete_past(self, *, before: date | None = None) -> int:
@@ -145,6 +193,7 @@ class EventRepository:
         async with self._session_factory() as session:
             result = await session.execute(stmt)
             await session.commit()
+            self._drop_cache()
             return result.rowcount or 0
 
     async def poll_posted(self, day: date) -> bool:
