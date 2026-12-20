@@ -16,7 +16,8 @@ async def send_text(token: str, chat_ids: list[str], text: str) -> None:
                 json={"chat_id": chat_id, "text": text, "disable_web_page_preview": True},
             )
             if not response.is_success:
-                logger.error("Не удалось отправить сообщение в %s: %s", chat_id, response.text)
+                # Без chat_id: журналы GitHub Actions в открытом репозитории видны всем.
+                logger.error("Не удалось отправить сообщение: %s", response.text)
 
 
 def parse_chat_ids(raw: str | None) -> list[str]:

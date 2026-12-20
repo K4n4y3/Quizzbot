@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -27,6 +28,9 @@ MAX_GAMES = 11  # у опроса до 12 вариантов, последний
 OPT_OUT = "Не смогу ❌"
 _MAX_OPTION_LEN = 100
 _MAX_QUESTION_LEN = 200
+# Ссылки и @имена из вопроса убираем: опрос пересылают от имени бота, и
+# чужая ссылка выглядела бы как его рекомендация.
+_LINK = re.compile(r"\w+://\S*|[\w-]+(?:\.[\w-]+)*\.(?:[a-z]{2,}|рф|қаз)(?:[/?:]\S*)?(?![\w-])|@\w+", re.IGNORECASE)
 _AUTH_LIFETIME = timedelta(days=1)
 _COOLDOWN_SECONDS = 5
 _WEEKDAYS_SHORT = dict(zip(WEEKDAYS_RU, ("пн", "вт", "ср", "чт", "пт", "сб", "вс")))
@@ -52,6 +56,9 @@ def make_team_poll_handler(bot: Bot, load_options):
     last_sent: dict[int, float] = {}
 
     async def handler(request: web.Request) -> web.Response:
+        # Сжатое тело страница не шлёт, а распакованным оно может занять всю память.
+        if "Content-Encoding" in request.headers:
+            return web.json_response({"error": "bad_request"}, status=415)
         try:
             body = await request.json()
             question, options = body["question"], body["options"]
@@ -68,7 +75,7 @@ def make_team_poll_handler(bot: Bot, load_options):
         if auth.user is None or datetime.now(timezone.utc) - auth.auth_date > _AUTH_LIFETIME:
             return web.json_response({"error": "unauthorized"}, status=401)
 
-        question = " ".join(question.split())[:_MAX_QUESTION_LEN]
+        question = " ".join(_LINK.sub(" ", question).split())[:_MAX_QUESTION_LEN]
         if not question or not 1 <= len(options) <= MAX_GAMES:
             return web.json_response({"error": "bad_request"}, status=400)
         known = set(await load_options())

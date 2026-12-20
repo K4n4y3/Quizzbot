@@ -26,6 +26,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
+      # Репозиторий открытый, журналы видны всем: прячем Telegram ID админа.
+      # Берём его из файла события, а не из env — env попал бы в журнал.
+      - name: Скрыть ID в журнале
+        run: |
+          id=$(jq -r '.inputs.notify_chat_id // empty' "$GITHUB_EVENT_PATH")
+          if [[ "$id" =~ ^-?[0-9]+$ ]]; then echo "::add-mask::$id"; fi
+
       - uses: actions/checkout@v5
 
       - uses: actions/setup-python@v6

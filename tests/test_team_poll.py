@@ -1,4 +1,5 @@
 import asyncio
+import gzip
 import hashlib
 import hmac
 import json
@@ -78,6 +79,24 @@ async def test_endpoint() -> None:
         assert poll["chat_id"] == 1 and poll["question"] == "Куда идём?"
         assert [o.text for o in poll["options"]] == ["игра 0", "игра 1", OPT_OUT]
         assert poll["is_anonymous"] is False and poll["allows_multiple_answers"] is True
+
+        # Чужие ссылки от имени бота не рассылаем; обычный текст не страдает.
+        for i, (question, expected) in enumerate((
+            ("Идём? https://evil.example/x?a=1 все", "Идём? все"),
+            ("Пишите @scammer или t.me/scam сюда", "Пишите или сюда"),
+            ("Приз на Evil-Site.com.", "Приз на ."),
+            ("Ребята,идём?Да.Нет.", "Ребята,идём?Да.Нет."),
+            ("В 19.30 или 20.00?", "В 19.30 или 20.00?"),
+        ), start=100):
+            assert await send(init_data=init_data(i), question=question) == 200
+            assert bot.sent.pop()["question"] == expected, (bot.sent, question)
+        assert await send(init_data=init_data(99), question="https://evil.example") == 400
+
+        # Сжатое тело (маленький запрос, огромный после распаковки) не читаем.
+        packed = await client.post(
+            "/api/team-poll", data=gzip.compress(b" " * 10_000_000), headers={"Content-Encoding": "gzip"}
+        )
+        assert packed.status == 415
 
         assert await send() == 429  # тот же человек сразу ещё раз
         assert await send(init_data=init_data(2), multiple=False) == 200

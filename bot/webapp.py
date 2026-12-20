@@ -32,6 +32,21 @@ from utils.venues import Venue, canonical_venue, venue_key
 WEBAPP_DIR = Path(__file__).resolve().parent.parent / "webapp"
 _DAYS_AHEAD = 60
 
+# Что странице разрешено загружать: свои файлы, скрипт Telegram, шрифты Google
+# и карта (Leaflet с unpkg, плитки OpenStreetMap). Показывать её внутри других
+# сайтов может только Telegram.
+_CSP = "; ".join((
+    "default-src 'none'",
+    "script-src 'self' https://telegram.org https://unpkg.com/leaflet@1.9.4/",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com/leaflet@1.9.4/",
+    "font-src https://fonts.gstatic.com",
+    "img-src 'self' data: https://tile.openstreetmap.org https://unpkg.com/leaflet@1.9.4/",
+    "connect-src 'self'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "frame-ancestors https://telegram.org https://*.telegram.org",
+))
+
 
 async def events_payload(repo: EventRepository) -> dict:
     today = today_astana()
@@ -78,7 +93,12 @@ def setup_webapp(app: web.Application, repo: EventRepository, bot: Bot | None = 
             await events_payload(repo), headers={"Cache-Control": "max-age=60"}
         )
 
-    async def revalidate_static(request: web.Request, response: web.StreamResponse) -> None:
+    async def set_headers(request: web.Request, response: web.StreamResponse) -> None:
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        if request.path == "/app":
+            response.headers["Content-Security-Policy"] = _CSP
+            # Не no-referrer: серверу карт OpenStreetMap нужен адрес сайта.
+            response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         # Скрипт и стили без указаний кэшу Telegram на телефоне держал
         # старыми; no-cache — каждый раз сверять по ETag (ответ 304 дешёвый).
         if request.path.startswith("/app/"):
@@ -86,7 +106,7 @@ def setup_webapp(app: web.Application, repo: EventRepository, bot: Bot | None = 
         if request.path.endswith(".webp"):  # на сервере этого типа нет в таблице
             response.content_type = "image/webp"
 
-    app.on_response_prepare.append(revalidate_static)
+    app.on_response_prepare.append(set_headers)
     app.router.add_get("/app", page)
     app.router.add_get("/api/events", events)
     if bot is not None:  # локальный просмотр страницы работает без бота

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import hmac
 import logging
 
 from aiogram import Bot, Dispatcher
@@ -12,7 +11,6 @@ from aiogram.types import MenuButtonWebApp, WebAppInfo
 from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_application
 from aiohttp import web
 
-from bot.daily_poll import post_daily_poll
 from bot.handlers.admin import register_admin_handlers
 from bot.handlers.admin import router as admin_router
 from bot.handlers.schedule import register_schedule_handlers
@@ -58,17 +56,8 @@ async def _run_webhook(bot: Bot, dp: Dispatcher, config: Config, repo: EventRepo
     async def health(_: web.Request) -> web.Response:
         return web.Response(text="ok")
 
-    async def daily_poll(request: web.Request) -> web.Response:
-        key = request.headers.get("X-Cron-Key") or request.query.get("key")
-        if not config.cron_secret or not hmac.compare_digest(key or "", config.cron_secret):
-            return web.Response(status=404)
-        if not config.channel_id:
-            return web.Response(status=500, text="CHANNEL_ID не задан")
-        return web.Response(text=await post_daily_poll(bot, repo, config.channel_id))
-
     app = web.Application()
     app.router.add_get("/", health)
-    app.router.add_route("*", "/cron/daily-poll", daily_poll)
     setup_webapp(app, repo, bot)
     SimpleRequestHandler(dispatcher=dp, bot=bot, secret_token=secret).register(app, path=WEBHOOK_PATH)
     setup_application(app, dp, bot=bot)

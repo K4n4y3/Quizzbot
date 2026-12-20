@@ -1,9 +1,8 @@
-name: Ежедневный опрос в канал (вручную)
+name: Ежедневный опрос в канал
 
-# По расписанию опрос публикует бот на Render: адрес /cron/daily-poll в
-# нужное время вызывает cron-job.org. Расписание GitHub Actions для этого не
-# годится — запуски опаздывают на час и пропадают. Здесь — только ручной
-# запуск, например если внешний вызов не сработал.
+# В 12:00 по Астане workflow запускает cron-job.org через API GitHub. Расписание
+# самого GitHub не годится — запуски опаздывают на час и пропадают. Вручную —
+# кнопкой Run workflow; второй опрос за день без force не выйдет.
 on:
   workflow_dispatch:
     inputs:
@@ -11,6 +10,14 @@ on:
         description: "Опубликовать, даже если опрос за сегодня уже вышел"
         type: boolean
         default: false
+
+permissions:
+  contents: read
+
+# Одновременные запуски идут по очереди — иначе вышло бы два опроса.
+concurrency:
+  group: daily-poll
+  cancel-in-progress: false
 
 jobs:
   post:
