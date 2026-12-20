@@ -77,10 +77,10 @@ h1, h2, h3, p { margin: 0; }
 .ink { background: var(--hero-ink); }
 .deco { background: var(--doodle); }
 .favs .ink { background: var(--fav-ink); }
-.home .ink { --mask: url("art/ink-home.webp?v=10"); }
-.home .deco { --mask: url("art/deco-home.webp?v=10"); }
-.favs .ink { --mask: url("art/ink-fav.webp?v=10"); }
-.favs .deco { --mask: url("art/deco-fav.webp?v=10"); }
+.home .ink { --mask: url("art/ink-home.webp?v=11"); }
+.home .deco { --mask: url("art/deco-home.webp?v=11"); }
+.favs .ink { --mask: url("art/ink-fav.webp?v=11"); }
+.favs .deco { --mask: url("art/deco-fav.webp?v=11"); }
 .hidden-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hero .round-btn { position: absolute; right: 12px; top: 12px; }
 .sheet {

@@ -6,9 +6,10 @@ Telegram Mini App «Афиша»: страница (webapp/) и данные д�
   GET /api/events   — игры на ближайшие недели одним списком; фильтрует и
                       группирует уже страница, игр немного (пара сотен)
   POST /api/team-poll — прислать пользователю опрос для команды (team_poll.py)
+  POST /api/track   — что человек делал на странице, для статистики (stats.py)
 
 Расписание публичное, поэтому данные отдаются без проверки пользователя.
-Опрос — только по подписи Telegram.
+Опрос и статистика — только по подписи Telegram.
 
 Локально, для проверки в обычном браузере:
     python -m bot.webapp      ->  http://localhost:8080/app
@@ -22,8 +23,10 @@ from pathlib import Path
 from aiogram import Bot
 from aiohttp import web
 
+from bot.stats import make_track_handler
 from bot.team_poll import make_team_poll_handler, team_poll_option
 from storage.repository import EventRepository
+from storage.usage import UsageStats
 from utils.clock import today_astana
 from utils.merge import merge_mirrors
 from utils.themes import ALL_THEMES, themes_of
@@ -84,7 +87,9 @@ async def events_payload(repo: EventRepository) -> dict:
     return {"today": today.isoformat(), "themes": ALL_THEMES, "events": events}
 
 
-def setup_webapp(app: web.Application, repo: EventRepository, bot: Bot | None = None) -> None:
+def setup_webapp(
+    app: web.Application, repo: EventRepository, bot: Bot | None = None, usage: UsageStats | None = None
+) -> None:
     async def page(_: web.Request) -> web.FileResponse:
         return web.FileResponse(WEBAPP_DIR / "index.html", headers={"Cache-Control": "no-cache"})
 
@@ -113,7 +118,16 @@ def setup_webapp(app: web.Application, repo: EventRepository, bot: Bot | None = 
         async def load_options() -> list[str]:
             return [e["poll_option"] for e in (await events_payload(repo))["events"]]
 
-        app.router.add_post("/api/team-poll", make_team_poll_handler(bot, load_options))
+        def count_poll(user_id: int) -> None:
+            if usage is not None:
+                usage.record(user_id, "app_poll")
+
+        app.router.add_post("/api/team-poll", make_team_poll_handler(bot, load_options, count_poll))
+    if bot is not None and usage is not None:
+        async def load_sources() -> set[str]:
+            return {e["source"] for e in (await events_payload(repo))["events"]}
+
+        app.router.add_post("/api/track", make_track_handler(bot.token, usage, load_sources))
     app.router.add_static("/app/", WEBAPP_DIR, append_version=True)
 
 

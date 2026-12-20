@@ -59,7 +59,7 @@ const THEME_INFO = [
 const THEMES = new Map(THEME_INFO.map(([name, short, art, t1, t2, color, about], i) =>
   [name, { name, short, art, tint: `--t1:${t1};--t2:${t2}`, color, about, order: i }]));
 const themeInfo = (name) => THEMES.get(name) || { ...THEMES.get("Прочее"), name, short: name, about: "", order: 99 };
-const themeArt = (info) => el("img", { class: "art", src: `app/art/t-${info.art}?v=10`, alt: "" });
+const themeArt = (info) => el("img", { class: "art", src: `app/art/t-${info.art}?v=11`, alt: "" });
 
 const state = {
   data: null,
@@ -227,6 +227,33 @@ function favsText() {
   return [favMessage(), ...parts].filter(Boolean).join("\n\n");
 }
 
+// --- статистика --------------------------------------------------------------
+// Для админов: сколько людей открывают игры и нажимают «Записаться».
+// Копим пару секунд и шлём одним запросом; ошибки человеку не важны.
+
+const trackQueue = [];
+let trackTimer = null;
+
+function track(action, e) {
+  if (!tg || !tg.initData) return; // страница открыта не в Telegram
+  trackQueue.push([action, e ? e.source : ""]);
+  clearTimeout(trackTimer);
+  if (trackQueue.length >= 30) sendTrack();
+  else trackTimer = setTimeout(sendTrack, 2000);
+}
+
+function sendTrack() {
+  clearTimeout(trackTimer);
+  if (!trackQueue.length) return;
+  fetch("/api/track", {
+    method: "POST",
+    keepalive: true, // дойдёт, даже если приложение закроют
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ init_data: tg.initData, events: trackQueue.splice(0) }),
+  }).catch(() => {});
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) sendTrack(); });
+
 // --- избранное ---------------------------------------------------------------
 // Храним короткие ключи игр: в облаке Telegram (видно на всех устройствах
 // пользователя, лимит значения 4096 символов) и копией в localStorage.
@@ -268,7 +295,7 @@ function loadFavs(onCloud) {
 
 function toggleFav(e) {
   const key = eventKey(e);
-  if (state.favs.has(key)) state.favs.delete(key); else state.favs.add(key);
+  if (state.favs.has(key)) state.favs.delete(key); else { state.favs.add(key); track("fav", e); }
   state.unpicked.delete(key);
   if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
   saveFavs();
@@ -568,7 +595,7 @@ document.addEventListener("keydown", (ev) => {
   }
 });
 
-const openGame = (e) => openSheet(() => gameSheet(e));
+const openGame = (e) => { track("game", e); openSheet(() => gameSheet(e)); };
 
 function gameSheet(e) {
   const themes = e.themes.map(themeInfo).sort((a, b) => a.order - b.order);
@@ -600,7 +627,7 @@ function gameSheet(e) {
       placeButton),
     el("div", { class: "sheet-actions" },
       e.url
-        ? el("button", { class: "primary-btn", type: "button", onclick: () => openLink(e.url) }, "Записаться на сайте")
+        ? el("button", { class: "primary-btn", type: "button", onclick: () => { track("signup", e); sendTrack(); openLink(e.url); } }, "Записаться на сайте")
         : el("p", { class: "sheet-note" }, "Ссылки на запись нет — запишитесь у организатора."),
       el("button", { class: "soft-btn", type: "button", onclick: () => shareGame(e) }, icon("send", 18), "Отправить друзьям")),
   ];
@@ -1139,6 +1166,7 @@ document.getElementById("prev-month").addEventListener("click", () => shiftMonth
 document.getElementById("next-month").addEventListener("click", () => shiftMonth(1));
 
 async function load() {
+  track("open");
   loadFavs(render);
   try {
     const response = await fetch("/api/events");

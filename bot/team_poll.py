@@ -11,14 +11,13 @@ from __future__ import annotations
 import logging
 import re
 import time
-from datetime import datetime, timedelta, timezone
 
 from aiogram import Bot
 from aiogram.exceptions import TelegramAPIError, TelegramForbiddenError
 from aiogram.types import InputPollOption
-from aiogram.utils.web_app import safe_parse_webapp_init_data
 from aiohttp import web
 
+from bot.stats import webapp_user_id
 from utils.clock import WEEKDAYS_RU
 from utils.merge import DisplayEvent
 
@@ -31,7 +30,6 @@ _MAX_QUESTION_LEN = 200
 # Ссылки и @имена из вопроса убираем: опрос пересылают от имени бота, и
 # чужая ссылка выглядела бы как его рекомендация.
 _LINK = re.compile(r"\w+://\S*|[\w-]+(?:\.[\w-]+)*\.(?:[a-z]{2,}|рф|қаз)(?:[/?:]\S*)?(?![\w-])|@\w+", re.IGNORECASE)
-_AUTH_LIFETIME = timedelta(days=1)
 _COOLDOWN_SECONDS = 5
 _WEEKDAYS_SHORT = dict(zip(WEEKDAYS_RU, ("пн", "вт", "ср", "чт", "пт", "сб", "вс")))
 _MONTHS_SHORT = ("янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек")
@@ -50,9 +48,10 @@ def team_poll_option(e: DisplayEvent) -> str:
     return text if len(text) <= _MAX_OPTION_LEN else text[: _MAX_OPTION_LEN - 1] + "…"
 
 
-def make_team_poll_handler(bot: Bot, load_options):
+def make_team_poll_handler(bot: Bot, load_options, on_sent=None):
     """load_options() — корутина: варианты всех предстоящих игр. Принимаем
-    только их, чтобы от имени бота нельзя было разослать чужой текст."""
+    только их, чтобы от имени бота нельзя было разослать чужой текст.
+    on_sent(user_id) — после успешной отправки, для статистики."""
     last_sent: dict[int, float] = {}
 
     async def handler(request: web.Request) -> web.Response:
@@ -68,11 +67,8 @@ def make_team_poll_handler(bot: Bot, load_options):
         if not isinstance(question, str) or not isinstance(init_data, str) or not isinstance(options, list):
             return web.json_response({"error": "bad_request"}, status=400)
 
-        try:
-            auth = safe_parse_webapp_init_data(bot.token, init_data)
-        except ValueError:
-            return web.json_response({"error": "unauthorized"}, status=401)
-        if auth.user is None or datetime.now(timezone.utc) - auth.auth_date > _AUTH_LIFETIME:
+        user_id = webapp_user_id(bot.token, init_data)
+        if user_id is None:
             return web.json_response({"error": "unauthorized"}, status=401)
 
         question = " ".join(_LINK.sub(" ", question).split())[:_MAX_QUESTION_LEN]
@@ -82,7 +78,6 @@ def make_team_poll_handler(bot: Bot, load_options):
         if not all(isinstance(o, str) and o in known for o in options):
             return web.json_response({"error": "outdated"}, status=409)
 
-        user_id = auth.user.id
         now = time.monotonic()
         if now - last_sent.get(user_id, -_COOLDOWN_SECONDS) < _COOLDOWN_SECONDS:
             return web.json_response({"error": "too_often"}, status=429)
@@ -109,6 +104,8 @@ def make_team_poll_handler(bot: Bot, load_options):
         except TelegramAPIError:
             logger.exception("Не удалось отправить опрос для команды")
             return web.json_response({"error": "telegram"}, status=502)
+        if on_sent is not None:
+            on_sent(user_id)
         return web.json_response({"ok": True})
 
     return handler

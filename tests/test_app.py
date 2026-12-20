@@ -14,9 +14,12 @@ from aiohttp import ClientSession  # noqa: E402
 from bot import main as app_main  # noqa: E402
 from bot.handlers.admin import register_admin_handlers, router as admin_router  # noqa: E402
 from bot.handlers.schedule import register_schedule_handlers, router as schedule_router  # noqa: E402
+from bot.stats import UsageMiddleware  # noqa: E402
 from config import Config  # noqa: E402
 from storage.db import init_db, make_engine, make_session_factory  # noqa: E402
 from storage.repository import EventRepository  # noqa: E402
+from storage.usage import UsageStats  # noqa: E402
+from tests.test_team_poll import init_data  # noqa: E402
 
 ADMIN, GUEST = 111, 222
 
@@ -40,6 +43,8 @@ async def run() -> None:
     engine = make_engine(":memory:")
     await init_db(engine)
     repo = EventRepository(make_session_factory(engine), cache_ttl_s=600)
+    usage = UsageStats(make_session_factory(engine), ignore=frozenset({ADMIN}))
+    repo.after_read = usage.flush_soon
     port = 18080
     config = Config(
         bot_token="123:TEST", database=":memory:", parse_interval_minutes=60, default_city="Астана",
@@ -52,8 +57,10 @@ async def run() -> None:
     dp.include_router(schedule_router)
     dp.include_router(admin_router)
     register_schedule_handlers(schedule_router, repo, None, config)
-    register_admin_handlers(admin_router, repo, config, None)
-    server = asyncio.create_task(app_main._run_webhook(bot, dp, config, repo))
+    register_admin_handlers(admin_router, repo, config, None, usage)
+    dp.message.outer_middleware(UsageMiddleware(usage))
+    dp.callback_query.outer_middleware(UsageMiddleware(usage))
+    server = asyncio.create_task(app_main._run_webhook(bot, dp, config, repo, usage))
     base = f"http://127.0.0.1:{port}"
 
     async with ClientSession() as http:
@@ -94,10 +101,26 @@ async def run() -> None:
         assert status == 200 and len(texts) == 1 and texts[0].startswith("Привет"), (status, texts)
         assert (await update(GUEST, "/today"))[1] == ["На сегодня квизов не нашлось."]
         assert await update(GUEST, "/start", secret="чужой".encode().hex()) == (401, [])
-        for command in ("/refresh", "/post_today", "/add_event", "/bulk_add", "/my_events", "⚙️ Админ"):
+        for command in ("/refresh", "/post_today", "/add_event", "/bulk_add", "/my_events", "/stats", "📊 Статистика", "⚙️ Админ"):
             assert (await update(GUEST, command))[1] == [], command  # не админ — тишина
             assert (await update(ADMIN, command))[1], command
             await update(ADMIN, "/cancel")
+
+        # Статистика: гость посчитан, админ — нет, события из афиши — только по подписи.
+        async def track(data: str, events) -> int:
+            async with http.post(f"{base}/api/track", json={"init_data": data, "events": events}) as r:
+                return r.status
+
+        assert await track(init_data(GUEST), [["open", ""], ["game", "<b>чужой</b>"], ["взлом", ""], 5]) == 204
+        assert await track(init_data(ADMIN), [["open", ""]]) == 204
+        assert await track(init_data(GUEST, token="9:X"), [["open", ""]]) == 401
+        assert await track(init_data(GUEST), []) == 400
+        report = await usage.report()
+        assert (report.total, report.week_bot, report.week_app) == (1, 1, 1), report
+        assert report.actions["today"] == (1, 1) and report.actions["app_open"] == (1, 1), report
+        assert report.organizers == [] and set(report.actions) >= {"app_game", "start"}, report
+        text = (await update(ADMIN, "📊 Статистика"))[1][0]
+        assert "Всего: <b>1</b>" in text, text
 
     server.cancel()
     await engine.dispose()

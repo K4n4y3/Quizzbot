@@ -12,6 +12,7 @@ BTN_BULK_ADD = "📥 Массово"
 BTN_MY_EVENTS = "📋 Мои квизы"
 BTN_POST_TODAY = "📤 Опубликовать сегодня"
 BTN_REFRESH = "🔄 Обновить расписание"
+BTN_STATS = "📊 Статистика"
 BTN_CANCEL = "❌ Отмена"
 
 
@@ -36,7 +37,7 @@ def admin_menu_keyboard() -> ReplyKeyboardMarkup:
     return _keyboard(
         [BTN_ADD_EVENT, BTN_BULK_ADD],
         [BTN_MY_EVENTS, BTN_POST_TODAY],
-        [BTN_REFRESH],
+        [BTN_REFRESH, BTN_STATS],
         [BTN_BACK],
     )
 

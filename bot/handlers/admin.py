@@ -21,6 +21,7 @@ from html import escape
 import httpx
 
 from aiogram import Bot, F, Router
+from aiogram.exceptions import TelegramAPIError
 from aiogram.filters import Command, StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
@@ -42,14 +43,17 @@ from bot.keyboards import (
     BTN_MY_EVENTS,
     BTN_POST_TODAY,
     BTN_REFRESH,
+    BTN_STATS,
     admin_menu_keyboard,
     cancel_keyboard,
     main_menu_keyboard,
 )
+from bot.stats import format_report
 from config import Config
 from models.event import QuizEvent
 from scheduler.jobs import ParseCoordinator
 from storage.repository import EventRepository
+from storage.usage import UsageStats
 from utils.clock import MONTHS_GENITIVE_RU, WEEKDAYS_RU, today_astana
 from utils.date_parser import DateParseError, extract_date, extract_time
 from utils.merge import DisplayEvent, merge_mirrors
@@ -164,7 +168,11 @@ async def dispatch_scrape(config: Config, notify_chat_id: int) -> str | None:
 
 
 def register_admin_handlers(
-    router_: Router, repo: EventRepository, config: Config, coordinator: ParseCoordinator | None
+    router_: Router,
+    repo: EventRepository,
+    config: Config,
+    coordinator: ParseCoordinator | None,
+    usage: UsageStats,
 ) -> None:
     """Регистрирует хендлеры, которым нужен доступ к repo/config/coordinator."""
 
@@ -224,6 +232,20 @@ def register_admin_handlers(
             )
 
     router_.message(F.text == BTN_POST_TODAY)(cmd_post_today)
+
+    @router_.message(Command("stats"))
+    async def cmd_stats(message: Message, bot: Bot) -> None:
+        if not _is_admin(message):
+            return
+        subscribers = None
+        if config.channel_id:
+            try:
+                subscribers = await bot.get_chat_member_count(config.channel_id)
+            except TelegramAPIError:
+                logger.exception("Не удалось узнать число подписчиков канала")
+        await message.answer(format_report(await usage.report(), subscribers))
+
+    router_.message(F.text == BTN_STATS)(cmd_stats)
 
     @router_.message(Command("refresh"))
     async def cmd_refresh(message: Message) -> None:

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import time
+from collections.abc import Callable
 from datetime import date
 
 from sqlalchemy import delete, select
@@ -37,6 +38,9 @@ class EventRepository:
         self._cache: tuple[float, list[EventRow]] | None = None  # (когда прочитано, игры)
         self._cache_version = 0
         self._cache_lock = asyncio.Lock()
+        # Вызывается после чтения расписания из базы: раз она проснулась,
+        # заодно записываем накопленную статистику (storage/usage.py).
+        self.after_read: Callable[[], None] | None = None
 
     def _drop_cache(self) -> None:
         self._cache = None
@@ -48,6 +52,8 @@ class EventRepository:
             if self._cache is None or time.monotonic() - self._cache[0] >= self._cache_ttl_s:
                 version, today = self._cache_version, today_astana()
                 rows = await self._select_upcoming(from_date=today)
+                if self.after_read is not None:
+                    self.after_read()
                 if version != self._cache_version:  # пока читали, базу изменили
                     return await self._select_upcoming(from_date=today)
                 self._cache = (time.monotonic(), rows)

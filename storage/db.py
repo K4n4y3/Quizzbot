@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date, time
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from sqlalchemy import Boolean, Date, String, Text, Time, UniqueConstraint, false
+from sqlalchemy import BigInteger, Boolean, Date, String, Text, Time, UniqueConstraint, false
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -51,6 +51,18 @@ class SourceHealth(Base):
     source: Mapped[str] = mapped_column(Text, primary_key=True)
     fail_streak: Mapped[int] = mapped_column(default=0)
     alerted: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+
+
+class UsageRow(Base):
+    """Сколько раз за день человек сделал действие (см. storage/usage.py)."""
+
+    __tablename__ = "usage_daily"
+
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
+    action: Mapped[str] = mapped_column(String(20), primary_key=True)
+    detail: Mapped[str] = mapped_column(Text, primary_key=True, default="")  # организатор или тема
+    count: Mapped[int] = mapped_column(default=0)
 
 
 def _postgres_url(url: str) -> tuple[str, dict]:

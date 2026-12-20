@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import logging
+import signal
 
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
@@ -15,11 +16,13 @@ from bot.handlers.admin import register_admin_handlers
 from bot.handlers.admin import router as admin_router
 from bot.handlers.schedule import register_schedule_handlers
 from bot.handlers.schedule import router as schedule_router
+from bot.stats import UsageMiddleware
 from bot.webapp import setup_webapp
 from config import Config
 from scheduler.jobs import ParseCoordinator
 from storage.db import init_db, make_engine, make_session_factory
 from storage.repository import EventRepository
+from storage.usage import UsageStats
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger(__name__)
@@ -37,7 +40,9 @@ def _webhook_secret(config: Config) -> str:
     return config.webhook_secret or hashlib.sha256(config.bot_token.encode()).hexdigest()[:32]
 
 
-async def _run_webhook(bot: Bot, dp: Dispatcher, config: Config, repo: EventRepository) -> None:
+async def _run_webhook(
+    bot: Bot, dp: Dispatcher, config: Config, repo: EventRepository, usage: UsageStats
+) -> None:
     """Режим хостинга: Telegram сам присылает сообщения на наш адрес."""
     secret = _webhook_secret(config)
     url = f"{config.webhook_base_url.rstrip('/')}{WEBHOOK_PATH}"
@@ -58,7 +63,7 @@ async def _run_webhook(bot: Bot, dp: Dispatcher, config: Config, repo: EventRepo
 
     app = web.Application()
     app.router.add_get("/", health)
-    setup_webapp(app, repo, bot)
+    setup_webapp(app, repo, bot, usage)
     SimpleRequestHandler(dispatcher=dp, bot=bot, secret_token=secret).register(app, path=WEBHOOK_PATH)
     setup_application(app, dp, bot=bot)
 
@@ -66,7 +71,19 @@ async def _run_webhook(bot: Bot, dp: Dispatcher, config: Config, repo: EventRepo
     await runner.setup()
     await web.TCPSite(runner, "0.0.0.0", config.port).start()
     logger.info("Бот запущен в режиме вебхука на порту %d", config.port)
-    await asyncio.Event().wait()
+
+    # Render перед сном и обновлением присылает SIGTERM и ждёт 30 секунд —
+    # успеваем записать накопленную статистику.
+    stop = asyncio.Event()
+    try:
+        asyncio.get_running_loop().add_signal_handler(signal.SIGTERM, stop.set)
+    except NotImplementedError:  # Windows
+        pass
+    await stop.wait()
+    logger.info("Останавливаюсь")
+    await usage.flush()
+    await runner.cleanup()
+    await usage.flush()
 
 
 async def main() -> None:
@@ -76,6 +93,9 @@ async def main() -> None:
     await init_db(engine)
     session_factory = make_session_factory(engine)
     repo = EventRepository(session_factory, cache_ttl_s=_SCHEDULE_CACHE_S)
+    usage = UsageStats(session_factory, ignore=config.admin_user_ids)
+    repo.after_read = usage.flush_soon
+    usage_task = asyncio.create_task(usage.run())
 
     # На ноутбуке бот парсит сайты сам, по нажатию кнопки (см. ParseCoordinator).
     # На хостинге браузера нет — расписание в базе обновляет GitHub Actions.
@@ -102,10 +122,13 @@ async def main() -> None:
     dp.include_router(schedule_router)
     dp.include_router(admin_router)
     register_schedule_handlers(schedule_router, repo, coordinator, config)
-    register_admin_handlers(admin_router, repo, config, coordinator)
+    register_admin_handlers(admin_router, repo, config, coordinator, usage)
+    dp.message.outer_middleware(UsageMiddleware(usage))
+    dp.callback_query.outer_middleware(UsageMiddleware(usage))
 
     if config.webhook_base_url:
-        await _run_webhook(bot, dp, config, repo)
+        await _run_webhook(bot, dp, config, repo, usage)
+        usage_task.cancel()
         return
 
     # Поллинг и вебхук для одного бота несовместимы: снимаем вебхук. Если бот
@@ -117,6 +140,8 @@ async def main() -> None:
         await bot.delete_webhook()
     logger.info("Бот запущен, поллинг...")
     await dp.start_polling(bot)
+    usage_task.cancel()
+    await usage.flush()
 
 
 if __name__ == "__main__":
